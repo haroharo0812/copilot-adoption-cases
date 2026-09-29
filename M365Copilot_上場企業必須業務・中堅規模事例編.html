@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M365 Copilot 上場企業必須業務・中堅規模事例編</title>
+<style>
+:root{
+  --navy:#123047; --navy2:#1c4a6b; --accent:#0f7a8c; --accent2:#c98a1e;
+  --ink:#1a2233; --sub:#5b6980; --line:#dde5ea; --bg:#f5f8f9; --card:#fff;
+  --ok:#0e7c5a; --warn:#b46a00; --ng:#b3261e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Yu Gothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.85;font-size:15px;}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{display:flex;min-height:100vh}
+.side{width:300px;flex:none;background:var(--navy);color:#cbdae2;position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 0 60px}
+.side h1{font-size:14px;margin:0 20px 4px;color:#fff;line-height:1.5;font-weight:700}
+.side .meta{font-size:11px;color:#89a5b5;margin:0 20px 18px;line-height:1.7}
+.side nav a{display:block;padding:6px 20px;font-size:12.5px;color:#b3c8d3;border-left:3px solid transparent}
+.side nav a:hover{background:rgba(255,255,255,.06);color:#fff;text-decoration:none}
+.side nav a.sub{padding-left:34px;font-size:12px;color:#90aab8}
+.side nav a.active{background:rgba(15,122,140,.3);border-left-color:var(--accent);color:#fff;font-weight:700}
+.side .grp{font-size:10.5px;letter-spacing:.12em;color:#6b8a9b;margin:16px 20px 5px;font-weight:700}
+main{flex:1;min-width:0;padding:34px 46px 120px;max-width:1180px}
+h2{font-size:23px;margin:54px 0 14px;padding:0 0 10px;border-bottom:3px solid var(--navy);color:var(--navy)}
+h2:first-of-type{margin-top:6px}
+h3{font-size:17.5px;margin:32px 0 10px;padding-left:11px;border-left:5px solid var(--accent);color:var(--navy2)}
+h4{font-size:15px;margin:20px 0 8px;color:var(--navy2)}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:1.5em}
+li{margin:5px 0}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#20647f 100%);color:#fff;border-radius:12px;padding:30px 34px;margin-bottom:8px}
+.hero h1{font-size:25px;margin:0 0 10px;line-height:1.45}
+.hero p{color:#c4dbe5;margin:6px 0;font-size:13.5px}
+.hero .tags{margin-top:14px}
+.hero .tags span{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  border-radius:20px;padding:3px 12px;font-size:11.5px;margin:3px 6px 3px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 3px rgba(18,48,71,.05)}
+.callout{border-left:5px solid var(--accent);background:#eaf5f7;border-radius:0 8px 8px 0;padding:14px 18px;margin:14px 0}
+.callout.warn{border-left-color:var(--warn);background:#fdf5e8}
+.callout.ng{border-left-color:var(--ng);background:#fdeeed}
+.callout.ok{border-left-color:var(--ok);background:#eaf6f1}
+.callout .t{font-weight:700;margin-bottom:4px;font-size:14px}
+.kpi-row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.kpi{flex:1 1 160px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:14px 16px}
+.kpi .n{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2}
+.kpi .l{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.6}
+.b{display:inline-block;font-size:10.5px;padding:1px 8px;border-radius:11px;font-weight:700;
+  vertical-align:middle;margin:0 4px;white-space:nowrap;line-height:1.7}
+.b-1{background:#e0f1f4;color:#0b5c6b;border:1px solid #b3dde5}
+.b-2{background:#eef0f4;color:#4a5568;border:1px solid #d3d9e2}
+.b-3{background:#f3ecfb;color:#5c3d9e;border:1px solid #ddcdf3}
+.b-4{background:#fdf3e3;color:#8a5100;border:1px solid #f2ddba}
+.b-5{background:#fdeeed;color:#9c1f18;border:1px solid #f5cdca}
+.b-in{background:#e6f5ec;color:#0e6b48;border:1px solid #bde3cd}
+.b-out{background:#f6e7e6;color:#9c1f18;border:1px solid #eec9c6}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-weight:700;font-size:12.5px}
+tbody tr:nth-child(even){background:#fafcfd}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+table.compact th,table.compact td{padding:6px 8px;font-size:12.2px}
+.case{background:#fff;border:1px solid var(--line);border-radius:10px;margin:18px 0;overflow:hidden}
+.case>.hd{background:linear-gradient(90deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:11px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.case>.hd .nm{font-size:16.5px;font-weight:700}
+.case>.hd .cat{font-size:11.5px;background:rgba(255,255,255,.16);border-radius:12px;padding:2px 10px}
+.case>.hd .hl{margin-left:auto;font-size:12.5px;color:#ffd98a;font-weight:700}
+.case>.bd{padding:14px 18px}
+.case dl{display:grid;grid-template-columns:106px 1fr;gap:5px 12px;margin:0 0 10px;font-size:13px}
+.case dt{font-weight:700;color:var(--navy2);border-right:1px solid var(--line);padding-right:8px}
+.case dd{margin:0}
+.quote{border-left:3px solid var(--accent2);background:#fdf8ee;padding:8px 14px;margin:10px 0;font-size:13px;color:#5a4517}
+.quote .who{display:block;font-size:11.5px;color:var(--sub);margin-top:4px}
+.pb{position:relative;background:#0e222e;color:#dfeaef;border-radius:8px;padding:14px 46px 14px 16px;
+  margin:10px 0;font-family:"Consolas","Yu Gothic",monospace;font-size:12.5px;white-space:pre-wrap;line-height:1.75}
+.pb .cp{position:absolute;top:8px;right:8px;background:#0f7a8c;color:#fff;border:0;border-radius:5px;
+  padding:3px 9px;font-size:11px;cursor:pointer}
+.pb .cp:hover{background:#159cb2}
+.pb var{color:#ffd98a;font-style:normal}
+.cite{font-size:10.5px;vertical-align:super;color:var(--accent);font-weight:700}
+.small{font-size:12.2px;color:var(--sub)}
+.hr{height:1px;background:var(--line);margin:26px 0}
+.chk{list-style:none;padding-left:0}
+.chk li{padding-left:26px;position:relative}
+.chk li:before{content:"☐";position:absolute;left:2px;color:var(--accent);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+@media(max-width:860px){
+  .wrap{flex-direction:column}.side{position:static;width:100%;height:auto}
+  main{padding:20px 16px 60px}.case dl{grid-template-columns:1fr}
+  .case dt{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media print{.side{display:none}main{padding:0;max-width:100%}.case,.card,table{break-inside:avoid}h2{break-after:avoid}.pb .cp{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="side">
+  <h1>M365 Copilot<br>上場企業必須業務・中堅規模事例編<br><span style="font-weight:400;font-size:11.5px;color:#89a5b5">（導入事例調査 第2巻）</span></h1>
+  <div class="meta">調査日：2026年7月24日<br>対象製品：<strong style="color:#fff">Microsoft 365 Copilot に限定</strong><br>想定読者：導入推進責任者／管理部門／情シス</div>
+  <nav id="toc">
+    <div class="grp">SCOPE</div>
+    <a href="#s0">0. 要旨</a>
+    <a href="#s1">1. 本書のスコープ定義</a>
+    <a href="#s1-1" class="sub">1.1 対象／対象外の線引き</a>
+    <a href="#s1-2" class="sub">1.2 決算業務の「できる／できない」</a>
+    <div class="grp">上場企業の必須業務</div>
+    <a href="#s2">2. 決算・経理</a>
+    <a href="#s3">3. 開示・IR・株主総会</a>
+    <a href="#s4">4. 内部統制・監査・リスク</a>
+    <a href="#s5">5. 法務・契約</a>
+    <a href="#s6">6. 人事・労務</a>
+    <a href="#s7">7. 調達・購買</a>
+    <div class="grp">CASES</div>
+    <a href="#s8">8. 1,000〜3,000名規模の事例</a>
+    <a href="#s8-1" class="sub">8.1 一覧比較</a>
+    <a href="#s8-2" class="sub">8.2 6社の詳細</a>
+    <a href="#s9">9. 業種別の事例</a>
+    <a href="#s10">10. 管理部門の効果が出た事例</a>
+    <div class="grp">PRACTICE</div>
+    <a href="#s11">11. 決算期の運用モデル</a>
+    <a href="#s12">12. 管理部門ユースケース38</a>
+    <a href="#s13">13. 上場企業固有の統制論点</a>
+    <a href="#s14">14. 限界・未確認事項</a>
+    <a href="#s15">15. 出典一覧</a>
+  </nav>
+</aside>
+
+<main>
+<div class="hero">
+  <h1>Microsoft 365 Copilot<br>上場企業必須業務・中堅規模事例編</h1>
+  <p>決算・開示・内部統制・法務・人事といった上場企業の必須業務と、従業員1,000〜3,000名規模の各業種の業務効率化に絞った調査。<br><strong>使用製品を Microsoft 365 Copilot に限定</strong>し、他のCopilot製品を必要とするものは明確に区分した。</p>
+  <div class="tags">
+    <span>必須業務 6領域</span><span>同規模事例 6社</span><span>業種別 8社</span>
+    <span>管理部門UC 38</span><span>公式シナリオ 40超</span><span>出典 32件</span>
+  </div>
+</div>
+
+<!-- ===== 0 ===== -->
+<h2 id="s0">0. 要旨</h2>
+
+<div class="callout ng">
+<div class="t">最初にお伝えすべき結論</div>
+<strong>決算業務そのもの（仕訳・勘定照合・ERPとの突合）は、Microsoft 365 Copilot 単体ではできません。</strong>Microsoft公式の財務シナリオで「決算締めの加速」「勘定照合」に該当するものは、いずれも <strong>Copilot for Finance（プレビュー）</strong> または <strong>Copilot Studio</strong> を必要とし、SAP や Dynamics 365 との接続が前提です<span class="cite">[20][21]</span>。<br>
+Microsoft 365 Copilot 単体で効くのは、<strong>決算「業務」ではなく決算「周辺の文書・分析・説明」</strong>です。ここを最初に切り分けないと、経理部門に過大な期待を持たせて失望させることになります。
+</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="n">30分→5分</div><div class="l">面接報告書の作成。クレスコ取締役の実測（83%減）<span class="cite">[3]</span></div></div>
+  <div class="kpi"><div class="n">3か月→1日</div><div class="l">従業員サーベイ7万件のコメント分析。東芝<span class="cite">[7]</span></div></div>
+  <div class="kpi"><div class="n">月10時間</div><div class="l">クレスコのトライアルで確認された削減効果<span class="cite">[3]</span></div></div>
+  <div class="kpi"><div class="n">80〜90%</div><div class="l">1,000〜3,000名規模6社のアクティブ率レンジ<span class="cite">[1]〜[6]</span></div></div>
+</div>
+
+<h3>要旨7点</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:26px">#</th><th style="width:200px">言えること</th><th>根拠</th><th style="width:220px">実務上の含意</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>決算「作業」ではなく決算「説明」に効く</strong></td>
+<td>M365 Copilot単体で使える公式財務シナリオは、ガイダンス文書の更新／会計文書の評価／契約条件の把握／売上予測（Python分析）／新会計アプリの研修コンテンツ作成など、<strong>いずれも文書と分析</strong><span class="cite">[22]</span>。勘定照合系はCopilot for Finance必須<span class="cite">[20]</span></td>
+<td>経理部門への提示は「決算が早く締まる」ではなく<strong>「決算説明資料・注記案・差異の説明文が速く書ける」</strong>とする</td></tr>
+
+<tr><td>2</td><td><strong>Excelには財務向けの強化が入った</strong></td>
+<td>2026年6月、Copilot in Excel に<strong>Skills</strong>（決算書クローズ・予測更新・差異分析などの反復ワークフローをMarkdownで定義）と財務データコネクタ（FactSet／S&P Global／Morningstar等）が発表。<strong>利用にはMicrosoft 365 Copilotサブスクリプションが必須</strong>と明記<span class="cite">[23]</span>。Analyst（アナリスト）はExcel・CSV・PDF・XML・PowerPointを対象に統計計算・傾向・外れ値を検出<span class="cite">[24]</span></td>
+<td><strong>貴社ライセンスの範囲内で使える</strong>。ただし多くは新機能でありプレビュー／段階展開の可能性があるため、経理部門で実機確認が要る</td></tr>
+
+<tr><td>3</td><td><strong>法務・契約は公式に「M365 Copilotのみ」で成立する</strong></td>
+<td>公式Legalシナリオのうち<strong>「迅速な契約レビュー」「ライセンス契約交渉」はMicrosoft 365 Copilotのみ</strong>で構成され、Chat→Outlook→Word→Teams の6ステップが提示されている<span class="cite">[25][26]</span></td>
+<td>管理部門で最初に着手すべきはここ。<strong>追加製品も接続も不要</strong></td></tr>
+
+<tr><td>4</td><td><strong>実務では「法務に出す前に現場が自分でレビュー」が効いた</strong></td>
+<td>クレスコ：従来は製造現場が直接法務へ契約書審査を依頼していたが、<strong>現場が先にCopilotでレビューする運用に変更した結果、問い合わせ件数と修正箇所が減り双方の負荷が軽減</strong><span class="cite">[3]</span></td>
+<td><strong>法務の人員を増やさずに契約審査の待ち時間を縮める、最も再現性の高い型</strong></td></tr>
+
+<tr><td>5</td><td><strong>人事は「大量の自由記述」で桁違いの効果が出る</strong></td>
+<td>東芝：従業員サーベイの<strong>7万件のコメント分析を3か月から1日に短縮</strong><span class="cite">[7]</span>。SBテクノロジー：面談議事録から満足度を抽出<span class="cite">[6]</span></td>
+<td>エンゲージメントサーベイ・研修アンケート・お客様の声など、<strong>読み切れずに放置されている自由記述</strong>が最大の鉱脈</td></tr>
+
+<tr><td>6</td><td><strong>1,000〜3,000名規模は「短期一括」が成立する</strong></td>
+<td>SBテクノロジー：導入決定から<strong>2か月で全社1,100人</strong>、利用率92%<span class="cite">[6]</span>。日本郵船：約1,500ライセンスを<strong>予定より約3か月前倒し</strong>で2025年12月に全社導入、アクティブ率80〜90%<span class="cite">[2]</span>。クレスコ：30ライセンスのトライアルから<strong>一気に1,000へ</strong><span class="cite">[3]</span></td>
+<td>大企業型の多段階展開は必須ではない。<strong>この規模帯では意思決定の速さがそのまま定着率になっている</strong></td></tr>
+
+<tr><td>7</td><td><strong>導入時のリスクアセスメント自体が軽い</strong></td>
+<td>JCB：「Microsoft 365の製品条項やデータ保護規約を参照でき、<strong>スムーズにリスクアセスメントを終わらせることができた</strong>」<span class="cite">[4]</span>。CDW：「<strong>情報セキュリティチームが既に審査したMicrosoft 365環境内に留まれる</strong>。これがCopilot選択の重要な理由」<span class="cite">[9]</span></td>
+<td>上場企業の統制部門への説明で、<strong>「新規のベンダー審査ではなく既存M365の延長」</strong>と位置づけられる</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ===== 1 ===== -->
+<h2 id="s1">1. 本書のスコープ定義</h2>
+
+<h3 id="s1-1">1.1 対象／対象外の線引き</h3>
+<p>ご指示に従い、<strong>Microsoft 365 Copilot（月額アドオン／全社員に割当済みのもの）だけで実現できること</strong>に限定した。同じ「Copilot」の名を持つが別ライセンス・別接続を要する製品は対象外とし、本文中でも都度明示している。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:80px">区分</th><th style="width:220px">製品・機能</th><th style="width:150px">必要なもの</th><th>本書での扱い</th></tr></thead>
+<tbody>
+<tr><td><span class="b b-in">対象</span></td><td><strong>Microsoft 365 Copilot</strong>（Word／Excel／PowerPoint／Outlook／Teams／Loop の各アプリ内Copilot、Copilot Chat の業務データ参照）</td><td>M365 Copilotライセンス（貴社は全社員に割当済み）</td><td><strong>本書の中心</strong></td></tr>
+<tr><td><span class="b b-in">対象</span></td><td><strong>Analyst（アナリスト）</strong>／<strong>Researcher</strong> ほか Microsoft 提供のエージェント</td><td>同上（管理者による有効化が前提）<span class="cite">[24]</span></td><td>対象。ただし提供状況の実機確認が要る</td></tr>
+<tr><td><span class="b b-in">対象</span></td><td><strong>エージェントビルダー</strong>で作る宣言型エージェント（指示＋SharePoint／Teamsの知識源）</td><td>同上</td><td>対象。第1巻の方針（作成は自由・公開は承認制）を踏襲</td></tr>
+<tr><td><span class="b b-out">対象外</span></td><td><strong>Copilot for Finance</strong>／Finance in Microsoft 365 Copilot</td><td>別途ライセンス＋SAPまたはDynamics 365等ERPとの接続<span class="cite">[20][21]</span></td><td><strong>できないこととして明示</strong>。導入検討は別案件</td></tr>
+<tr><td><span class="b b-out">対象外</span></td><td><strong>Copilot Studio</strong>で作る自律型エージェント・フロー連携</td><td>Copilot Credits／容量パック等</td><td>言及はするが本書の提案には含めない</td></tr>
+<tr><td><span class="b b-out">対象外</span></td><td><strong>Dynamics 365 Copilot</strong>（Field Service／Customer Service／F&O）</td><td>Dynamics 365ライセンス</td><td>対象外</td></tr>
+<tr><td><span class="b b-out">対象外</span></td><td><strong>GitHub Copilot</strong></td><td>GitHubライセンス</td><td>対象外（第1巻で触れた事例のうち該当部分は本書では扱わない）</td></tr>
+<tr><td><span class="b b-out">対象外</span></td><td>Azure OpenAI Service による内製アプリ</td><td>Azureサブスクリプション</td><td>対象外</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">なぜこの線引きが重要か</div>
+Web上の「Copilotで決算が速くなった」という記事の多くは、実際には <strong>Copilot for Finance</strong>（ERP接続前提）か、Copilot以外の生成AIの話である。この区別をせずに経理部門へ持ち込むと、<strong>「話が違う」という反発を招き、Copilot全体の評価を落とす。</strong>本書は各シナリオに対象／対象外のバッジを付けている。
+</div>
+
+<h3 id="s1-2">1.2 決算業務の「できる／できない」</h3>
+<p>ご要望の中心である決算業務について、Microsoft 365 Copilot 単体での可否を整理した。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:70px">可否</th><th style="width:220px">業務</th><th>理由・根拠</th></tr></thead>
+<tbody>
+<tr style="background:#f6e7e6"><td><span class="b b-out">不可</span></td><td>会計システム内の仕訳計上・伝票起票</td><td>Copilotは会計システムを操作しない。ERPとの接続にはCopilot for FinanceまたはCopilot Studio＋コネクタが要る<span class="cite">[20]</span></td></tr>
+<tr style="background:#f6e7e6"><td><span class="b b-out">不可</span></td><td>勘定照合・残高照合の自動実行</td><td>公式シナリオ「Reconcile financial data to accelerate period closing」は <strong>Copilot for Finance（プレビュー）＋Copilot in Excel＋Copilot Studio</strong> の組み合わせ<span class="cite">[20]</span></td></tr>
+<tr style="background:#f6e7e6"><td><span class="b b-out">不可</span></td><td>SAP／Dynamics 365 からのデータ自動収集</td><td>公式シナリオでも Copilot for Finance の機能として記載<span class="cite">[21]</span></td></tr>
+<tr style="background:#f6e7e6"><td><span class="b b-out">不可</span></td><td>会計基準の正誤判断・最終的な会計処理の決定</td><td>ハルシネーションのリスク。<strong>会計監査・法令対応の最終責任は人にある</strong></td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>手元Excelの整形・集計・傾向分析・グラフ化</strong></td><td>Copilot in Excel。数式提案、書式統一、末尾スペース除去などのクレンジングを含む<span class="cite">[20]</span></td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>予実差異の要因整理と説明文のドラフト</strong></td><td>Analyst が統計計算・傾向・外れ値を検出しレポート化<span class="cite">[24]</span>。Excel Skills で差異分析のワークフローを定義可<span class="cite">[23]</span></td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>決算説明資料・取締役会報告資料の下書き</strong></td><td>Word／PowerPointのCopilot。数値は人が入れる前提</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>会計基準・社内規程の改正点の把握と社内ガイダンス文書の更新</strong></td><td>公式財務シナリオ「Update a guidance document」「Accounting document evaluation」は<strong>Microsoft 365 Copilotのみ</strong><span class="cite">[22]</span></td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>決算業務に関する社内の問い合わせ対応</strong></td><td>規程・マニュアルを知識源にしたエージェント（第1巻 A-02 相当）</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>監査法人への提出資料の整理・照会対応文の作成</strong></td><td>文書作成・要約の範疇</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>決算スケジュールの進捗管理・依頼メールの一括作成</strong></td><td>Outlook／Teams の Copilot</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout ok">
+<div class="t">経理部門への正しい言い方</div>
+<strong>「決算が早く締まります」ではなく、「決算に付随する“書く・探す・説明する”が速くなります」。</strong><br>
+決算業務の実時間の多くは、システム内の処理そのものより、<strong>資料の整形／差異の理由の言語化／社内外への説明／照会対応</strong>に費やされている。Microsoft 365 Copilot が効くのはまさにここであり、この説明の仕方であれば約束を守れる。
+</div>
+
+<!-- ===== 2 ===== -->
+<h2 id="s2">2. 決算・経理</h2>
+<p class="small">Microsoft公式のFinanceシナリオライブラリのうち、<strong>Microsoft 365 Copilot のみで成立するもの</strong>を抽出した<span class="cite">[22]</span>。<span class="b b-1">一次情報</span></p>
+
+<h3>2.1 公式シナリオ（M365 Copilot単体で成立するもの）</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">区分</th><th style="width:190px">公式シナリオ名</th><th style="width:200px">課題</th><th>Copilotの使い方と効果</th></tr></thead>
+<tbody>
+<tr><td>リスク管理</td><td><strong>Update a guidance document</strong><br>（ガイダンス文書の更新）</td><td>新しい規制に社内文書が追随できない</td><td>規制文書と既存ガイダンスを読み込ませ、改正点を反映した改訂案を生成。<strong>会計基準改正時の社内経理規程・マニュアル改訂に直結</strong></td></tr>
+<tr><td>リスク管理</td><td><strong>Accounting document evaluation</strong><br>（会計文書の評価）</td><td>会計文書が規制要件を満たしているか確認する手間</td><td>文書を評価し、要件に合わせた更新を提示</td></tr>
+<tr><td>購買〜支払</td><td><strong>Contract accounting guidance</strong><br>Contract management／Amendment comparisons／Contract review</td><td>契約条件の把握、変更点の比較、更新の合意形成</td><td>契約条件の抽出と比較表の作成。<strong>収益認識・リース会計の判定材料の整理に使える</strong></td></tr>
+<tr><td>計画・分析</td><td><strong>Optimize your financial operations</strong></td><td>日常のデータ収集と市場動向把握に時間がかかる</td><td>情報収集と要約による日常業務の効率化</td></tr>
+<tr><td>計画・分析</td><td><strong>Intelligent sales forecasting</strong></td><td>売上予測の分析工数</td><td><strong>Pythonを用いたデータ分析</strong>による予測。予算編成の基礎データ作成に応用可</td></tr>
+<tr><td>計画・分析</td><td><strong>Launch a new accounting app</strong></td><td>新システム導入時の教育コンテンツ作成</td><td>研修資料・手順書の生成。<strong>会計システム更改時に効く</strong></td></tr>
+<tr><td>1日の使い方</td><td>Audit, Risk and Compliance Data Solution Manager／Vendor Engagement Manager／Financial Analyst／Finance Manager</td><td>—</td><td>職種別の1日の使い方が公式に用意されている。<strong>経理・監査部門への説明資料としてそのまま使える</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">対象外として明示すべきシナリオ</div>
+公式ライブラリ内でも、次のものは <span class="b b-out">Microsoft 365 Copilot 単体では実行できない</span>。
+<ul style="margin:6px 0 0">
+<li><strong>Reconcile financial data to accelerate period closing</strong>（決算締め加速のための財務データ照合）＝ Copilot for Finance（プレビュー）＋Copilot in Excel＋Copilot Studio<span class="cite">[20]</span></li>
+<li><strong>Financial insights and risk management</strong>＝ Copilot for Finance（プレビュー）が中心。SAP／Dynamics 365からのデータ収集を含む<span class="cite">[21]</span></li>
+<li><strong>Balance sheet reconciliation agent</strong>／Invoice exception agent／Collections agent／Spend anomaly identification agent ＝ いずれも Copilot Studio<span class="cite">[22]</span></li>
+</ul>
+</div>
+
+<h3>2.2 Excel の財務向け強化（2026年6月発表）<span class="cite">[23]</span></h3>
+<p class="small"><span class="b b-1">一次情報</span> Microsoft 365 Blog より。<strong>利用には Microsoft 365 Copilot サブスクリプションが必須</strong>と明記されている＝貴社ライセンスの範囲内。</p>
+<div class="two">
+<div class="card">
+<h4>Skills（スキル）</h4>
+<p>DCF構築、<strong>決算書作成、月次報告モデルの更新、差異分析</strong>といった反復ワークフローを<strong>Markdown形式で定義</strong>し、Copilotに手順・構造・書式を適用させる機能。</p>
+<p class="small">公式が挙げる財務シナリオ例：<strong>決算書クローズ（四半期実績と計画の比較）／予測更新（承認済み仮定の組み込み）</strong>／バリュエーションモデル構築／買収候補先スクリーニング／ポートフォリオ分析／決算カタリスト分析。<br>
+パートナー製スキル（LSEG、Ramp、Rogo、Samaya AI、Velixo、Vena）は2026年第3四半期提供予定。</p>
+</div>
+<div class="card">
+<h4>トレーサビリティ（監査対応上、重要）</h4>
+<ul style="margin:6px 0">
+<li><strong>Plan with Copilot</strong>：実行前に変更内容を可視化</li>
+<li><strong>Show Changes ペイン</strong>：変更がCopilotによるものとして帰属表示される</li>
+</ul>
+<p class="small">評価については Financial Modeling Institute と提携し、実務的な財務モデリング事例を評価基盤としている。判定基準は「単一タスクの完結」ではなく<strong>「マルチステップワークフローでの信頼性と検証可能性」</strong>と説明されている。</p>
+</div>
+</div>
+<div class="callout">
+<div class="t">この機能の実務的な意味</div>
+<strong>「AIが数値を変えたかどうかが後から追える」</strong>点は、内部統制上きわめて重要である。決算資料に生成AIを使うことへの最大の懸念は「誰が何を変えたか分からなくなる」ことであり、Show Changes による帰属表示はその懸念への直接の回答になる。<span class="b b-5">要確認</span> 貴社テナントでの提供状況（GA／プレビュー／段階展開）は実機確認が必要。
+</div>
+
+<h3>2.3 Analyst（アナリスト）<span class="cite">[24]</span></h3>
+<div class="card">
+<p><strong>できること</strong>：複数ファイル（Excel、CSV、データベース）からデータを抽出・統合し、統計計算・トレンド識別・外れ値検出を行い、チャートや表を含む読みやすいレポートを生成する。ベンチマークは<strong>Excel／CSV／PDF／XML／PowerPoint</strong> を含む多様な業務文書で実施されている。</p>
+<p><strong>アクセス方法</strong>：microsoft365.com にサインインし、左ナビゲーションの <strong>Agents</strong> から Analyst を選択。「＋」→「Attach content」でファイルを添付、またはOneDriveから接続。</p>
+<p><strong>ライセンス</strong>：職場または学校アカウントと、対象のMicrosoft 365法人サブスクリプション、および<strong>Microsoft 365 Copilotアドオンライセンス</strong>。管理者がエージェント機能を有効にしていない場合は利用できない。</p>
+<p class="small"><span class="b b-5">要確認</span> データ量の上限や精度に関する注記は公式サポート記事には明記されていない。<strong>決算数値の分析に用いる場合は、必ず元データとの突合を人が行う運用ルールが必要。</strong></p>
+</div>
+
+<h3>2.4 経理部門で今日から使えるプロンプト</h3>
+<div class="pb"><button class="cp">コピー</button>【予実差異の説明文ドラフト】
+添付の予実対比表について、以下の形式で差異説明のドラフトを作成してください。
+
+対象：<var>〔部門名／勘定科目〕</var>　期間：<var>〔当四半期〕</var>
+形式：①差異額と差異率　②主要因を金額の大きい順に3つ　③各要因の一文説明　④次期の見通し
+
+条件：
+- 表にある数値のみを使い、推測で数値を補完しないこと
+- 数値の根拠がない要因は「要確認」と明記すること
+- 断定を避け、事実と推定を分けて書くこと</div>
+
+<div class="pb"><button class="cp">コピー</button>【会計基準改正に伴う社内規程の改訂案】
+添付①：現行の社内経理規程　添付②：改正内容の資料
+
+①と②を比較し、規程のうち改訂が必要な条項を洗い出してください。
+出力形式：条番号／現行の記載／改訂の要否／改訂案／根拠となる②の該当箇所
+
+条件：
+- 改訂案は現行規程の文体・用語に合わせること
+- 判断に迷う箇所は「要検討」として理由を書くこと
+- 最終判断は人が行うため、断定的な表現は避けること</div>
+
+<div class="pb"><button class="cp">コピー</button>【監査法人からの照会への回答整理】
+添付：監査法人からの質問状
+
+質問を項目ごとに分解し、次の表にしてください。
+①質問番号 ②何を聞かれているか（一文） ③回答に必要な資料 ④想定される担当部署 ⑤期限の緊急度
+
+条件：資料名は添付に記載のあるもののみ。推測で資料名を作らないこと。</div>
+
+<!-- ===== 3 ===== -->
+<h2 id="s3">3. 開示・IR・株主総会</h2>
+
+<div class="callout warn">
+<div class="t">前提：この領域には Microsoft の公開事例がない</div>
+<span class="b b-5">要確認</span> 有価証券報告書・決算短信・招集通知の作成にMicrosoft 365 Copilotを使った<strong>企業名入りの公式事例は、本調査では確認できなかった</strong>。開示書類は法定様式・監査対象・虚偽記載の法的責任を伴うため、事例が公開されにくい領域であると考えられる。<br>
+以下は<strong>公式の文書作成シナリオを開示業務に当てはめた当方の設計</strong>であり <span class="b b-4">当方試算</span>、事例の裏付けがある部分と区別している。
+</div>
+
+<h3>3.1 開示業務での可否</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:70px">可否</th><th style="width:210px">業務</th><th>考え方</th></tr></thead>
+<tbody>
+<tr style="background:#f6e7e6"><td><span class="b b-out">避ける</span></td><td>有価証券報告書・決算短信の<strong>最終稿の生成</strong></td><td>虚偽記載の法的責任。生成物をそのまま提出する運用は取らない</td></tr>
+<tr style="background:#f6e7e6"><td><span class="b b-out">避ける</span></td><td>未公表の決算数値のプロンプト入力</td><td><strong>インサイダー情報。</strong>貴社の既存ガイドラインの入力禁止情報に該当し得る。数値は入れず構成・文案のみ扱う運用が安全</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>前期開示書類との差分整理・記載漏れチェック</strong></td><td>公表済みの自社書類を読み込ませ、当期の変更点を洗い出す</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>他社（公表済み）の開示表現の比較</strong></td><td>公開情報のみ。記述の粒度・章立ての参考にする</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>「事業等のリスク」「サステナビリティ」等の記述式項目の構成案</strong></td><td>近年拡充が続く記述情報。<strong>ゼロから書く負担が大きく、構成案の価値が高い</strong></td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>株主総会の想定問答の作成</strong></td><td>公表資料と過去の総会記録から想定質問を列挙。<strong>網羅性の担保に効く</strong></td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>決算説明会の書き起こし要約・Q&A整理</strong></td><td>Teams録画の要約。IR担当の定型作業</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>アナリスト・投資家との面談メモの整理と論点抽出</strong></td><td>面談録から関心テーマの傾向を抽出</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>開示スケジュールの進捗管理・関係部署への依頼文</strong></td><td>Outlook／Teams の Copilot</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>統合報告書の原稿ドラフト</strong></td><td>法定開示ではないため相対的にリスクが低く、着手しやすい</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="pb"><button class="cp">コピー</button>【株主総会 想定問答の洗い出し】
+添付：当社の公表済み決算説明資料、前期の株主総会想定問答集
+
+株主から出る可能性のある質問を、次の観点ごとに列挙してください。
+①業績と見通し ②株主還元 ③中期経営計画の進捗 ④サステナビリティ・気候関連
+⑤コーポレートガバナンス ⑥人的資本 ⑦当期に発生した個別事象
+
+各質問について、想定される質問者の関心（何を確かめたいのか）も一行で書いてください。
+回答案は作成しないでください。質問の洗い出しのみをお願いします。</div>
+<p class="small">回答案をあえて作らせないのは、<strong>回答の言葉遣いが開示責任に直結する</strong>ため。網羅性はAIに、文言は人に、と分けるのが安全な設計である。</p>
+
+<!-- ===== 4 ===== -->
+<h2 id="s4">4. 内部統制・監査・リスク</h2>
+
+<h3>4.1 実務者が語った「導入審査そのものが軽い」という事実</h3>
+<div class="two">
+<div class="card">
+<h4>JCB<span class="cite">[4]</span> <span class="b b-1">一次情報</span></h4>
+<p>Copilot導入時に、<strong>Microsoft 365 の製品条項やデータ保護規約を参照することができ、スムーズにリスクアセスメントを終わらせることができた</strong>と報告している。</p>
+</div>
+<div class="card">
+<h4>CDW<span class="cite">[9]</span> <span class="b b-1">一次情報</span></h4>
+<div class="quote">私たちは情報セキュリティチームが既に審査したMicrosoft 365環境内に留まることができる。これがCopilot選択の重要な理由
+<span class="who">— Enterprise Collaboration Manager, Kelly Toomey Idson 氏</span></div>
+</div>
+</div>
+<div class="callout ok">
+<div class="t">上場企業の統制部門への説明ロジック</div>
+<strong>「新規ベンダーの追加審査ではなく、既に審査済みのMicrosoft 365の機能追加である」</strong>という位置づけが、2社の公式事例で共通して語られている。貴社は既にM365を全社導入済みであり、この論法がそのまま使える。
+</div>
+
+<h3>4.2 内部監査・コンプライアンス業務での使い方</h3>
+<p class="small">公式Financeシナリオに <strong>「A day in the life of an Audit, Risk and Compliance (ARC) Data Solution Manager」</strong> が用意されており、監査・リスク・コンプライアンス職は Microsoft が想定する対象職種である<span class="cite">[22]</span>。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:70px">可否</th><th style="width:200px">業務</th><th>使い方</th></tr></thead>
+<tbody>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>監査調書のドラフト作成</strong></td><td>ヒアリングメモ・往査記録から所定の様式に整形。<strong>最終的な結論と評価は監査人が記載</strong></td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>被監査部門へのヒアリング質問リストの作成</strong></td><td>規程・過去の指摘事項から質問項目を洗い出し。網羅性の担保</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>過去の指摘事項の傾向分析</strong></td><td>Analyst で複数年の指摘を分類・集計し、繰り返し発生している領域を特定</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>規程・マニュアルと実務の突合</strong></td><td>規程文書と手順書を読み込ませ、記載の齟齬・空白を指摘させる</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>法令改正の要点整理と社内影響の洗い出し</strong></td><td>公式シナリオ「Update a guidance document」<span class="cite">[22]</span>に対応。<strong>出典の確認は必ず人が行う</strong></td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>コンプライアンス教育の教材・eラーニング台本</strong></td><td>公式Legalシナリオ「Compliance Video開発」<span class="cite">[27]</span>に対応</td></tr>
+<tr style="background:#e6f5ec"><td><span class="b b-in">可</span></td><td><strong>内部通報・相談記録の整理</strong></td><td><span class="b b-5">要注意</span> 個人が特定される情報を含むため、<strong>貴社の入力禁止情報の判断が先。原則として実名を除いた上で扱う</strong></td></tr>
+<tr style="background:#f6e7e6"><td><span class="b b-out">不可</span></td><td>統制の有効性の最終判断</td><td>監査人の職業的専門家としての判断。AIの出力を根拠にしない</td></tr>
+<tr style="background:#f6e7e6"><td><span class="b b-out">不可</span></td><td>会計システム・基幹システムのログの直接分析</td><td>Copilotはシステムに接続しない。エクスポートしたファイルを扱う形になる</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">監査業務で使う際の必須ルール（当方提案 <span class="b b-4">当方試算</span>）</div>
+<ol style="margin:6px 0 0">
+<li><strong>調書へのAI利用の記録</strong>：Copilotで作成した部分を調書上で明示する（Excelの Show Changes による帰属表示<span class="cite">[23]</span>が使える）</li>
+<li><strong>証跡は原本で確認</strong>：AIの要約を証跡としない。必ず原資料に当たる</li>
+<li><strong>評価・結論は人が書く</strong>：事実の整理まではAI、判断は人、の線を明文化する</li>
+</ol>
+</div>
+
+<!-- ===== 5 ===== -->
+<h2 id="s5">5. 法務・契約</h2>
+<div class="callout ok">
+<div class="t">本書で最も推奨できる領域</div>
+公式Legalシナリオのうち<strong>「迅速な契約レビュー」と「ライセンス契約交渉」は、使用製品が Microsoft 365 Copilot のみ</strong>と明記されている<span class="cite">[25][26]</span>。追加ライセンスもシステム接続も不要で、かつ<strong>実在企業の運用改善事例（クレスコ）が存在する</strong>唯一の管理部門領域である。
+</div>
+
+<h3>5.1 公式シナリオ「迅速な契約レビュー」の手順<span class="cite">[26]</span></h3>
+<p class="small"><span class="b b-1">一次情報</span> Microsoft Adoption の Copilot Scenario Library より。<strong>必要ライセンス：Microsoft 365 Copilot へのアクセスが必須</strong>と明記。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:38px">手順</th><th style="width:190px">使用アプリ</th><th>やること</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Microsoft 365 Copilot Chat</td><td>メールスレッドの要約（案件の経緯を把握する）</td></tr>
+<tr><td>2</td><td>Outlook の Copilot</td><td>相手方への照会メールの起草</td></tr>
+<tr><td>3</td><td>Microsoft 365 Copilot Chat</td><td><strong>複雑な契約条項の抽出</strong></td></tr>
+<tr><td>4</td><td>Word の Copilot</td><td><strong>複数契約の比較表の作成</strong></td></tr>
+<tr><td>5</td><td>Teams の Copilot</td><td>会議記録とアクションアイテムの生成</td></tr>
+<tr><td>6</td><td>Teams の Copilot</td><td>法務向けブリーフ資料の作成</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small"><strong>公式が挙げる効果</strong>：レビュー時間の短縮／<strong>「外部法務サービスへの依存を減らし、内部対応能力を強化」</strong>／規制要件への対応時間短縮／契約分析・条項抽出・リスク識別の自動化。</p>
+
+<h3>5.2 公式Legalシナリオ一覧（製品別）<span class="cite">[27]</span></h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">区分</th><th style="width:180px">シナリオ</th><th style="width:200px">課題</th><th>使用製品</th></tr></thead>
+<tbody>
+<tr style="background:#e6f5ec"><td>契約</td><td><strong>迅速な契約レビュー</strong></td><td>契約内容の埋没と錯誤リスク</td><td><span class="b b-in">M365 Copilot</span></td></tr>
+<tr style="background:#e6f5ec"><td>契約</td><td><strong>ライセンス契約交渉</strong></td><td>交渉条件の分析と合意起草</td><td><span class="b b-in">M365 Copilot</span></td></tr>
+<tr style="background:#e6f5ec"><td>日常</td><td><strong>企業弁護士・パラリーガル・商品法務の1日</strong></td><td>コンテンツ作成と管理</td><td><span class="b b-in">M365 Copilot</span></td></tr>
+<tr><td>顧問</td><td>迅速な法務ガイダンス</td><td>相談のまとめと助言作成</td><td>M365 Copilot ＋ Studio</td></tr>
+<tr><td>訴訟</td><td>法的戦略の立案</td><td>過去判例の検索と戦略立案</td><td>M365 Copilot ＋ Studio</td></tr>
+<tr><td>契約</td><td>契約レビュー（Studio版）</td><td>条項比較の手間</td><td>M365 Copilot ＋ Studio</td></tr>
+<tr style="background:#f6e7e6"><td>契約</td><td>契約ライフサイクル管理／自動契約レビュー</td><td>追跡・承認の煩雑性、リスク検出</td><td><span class="b b-out">Copilot Studio</span></td></tr>
+<tr style="background:#f6e7e6"><td>顧問</td><td>IP Protection Agent／IP Creation Agent</td><td>知的財産の侵害検出・登録管理</td><td><span class="b b-out">Copilot Studio</span></td></tr>
+<tr style="background:#f6e7e6"><td>訴訟</td><td>Case/Precedent Analysis</td><td>大量文書の検証</td><td><span class="b b-out">Copilot Studio</span></td></tr>
+<tr><td>顧問</td><td>Compliance Video開発</td><td>コンプライアンス教育の効率化</td><td>Copilot Chat</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small"><strong>公式が挙げるKPI</strong>：内部レビュー1件あたりコスト／<strong>外部弁護士費用（業務の内部化により削減）</strong>／コンプライアンス効率／契約処理の効率性／法務サービスの質。</p>
+
+<h3>5.3 実務での成功例 — クレスコの「現場が先にレビューする」運用<span class="cite">[3]</span></h3>
+<div class="case">
+  <div class="hd"><span class="nm">クレスコ</span><span class="cat">SIer／従業員1,000〜9,999名／1,000ライセンス</span><span class="hl">法務への問い合わせ件数と修正箇所が減少</span></div>
+  <div class="bd">
+    <dl>
+      <dt>従来</dt><dd>製造現場が契約書の審査を<strong>直接法務部門に依頼</strong>していた</dd>
+      <dt>改善後</dt><dd>製造部門が<strong>先にCopilotで契約書をレビュー</strong>してから法務へ回す</dd>
+      <dt>効果</dt><dd><strong>問い合わせ件数と修正箇所が削減され、双方の負荷が軽減</strong></dd>
+    </dl>
+    <div class="callout ok" style="margin:8px 0 0"><div class="t">なぜこの型が優れているか</div>
+    法務部門の人員を増やさずに<strong>審査の待ち時間を短縮</strong>できる。かつ「AIが法的判断をする」のではなく「<strong>現場が自分で一次確認をしてから相談する</strong>」という構図なので、法務部門の権限も責任も変わらない。<strong>法務側の抵抗が最も少ない導入形態</strong>である。</div>
+  </div>
+</div>
+
+<div class="pb"><button class="cp">コピー</button>【法務に出す前の一次セルフレビュー】
+添付：先方から提示された契約書ドラフト
+
+当社が確認すべき点を、次の観点で洗い出してください。
+①契約期間・更新条件 ②解除条件 ③責任範囲・損害賠償の上限 ④知的財産の帰属
+⑤秘密保持の範囲と期間 ⑥再委託の可否 ⑦準拠法・管轄 ⑧支払条件
+
+各項目について「記載あり／記載なし／要確認」で判定し、要確認の理由を一文で書いてください。
+
+条件：
+- これは法的助言ではなく、法務部門へ相談する前の論点整理です
+- 有利・不利の断定はせず、確認すべき点の列挙にとどめてください
+- 契約書に書かれていない事項を推測で補わないでください</div>
+
+<div class="pb"><button class="cp">コピー</button>【自社ひな形との差分抽出】
+添付①：当社の標準契約書ひな形　添付②：先方提示の契約書
+
+②が①からどう乖離しているかを条項ごとに表にしてください。
+列：条項名／当社ひな形の内容／先方案の内容／乖離の方向（当社に不利／有利／中立・判断保留）/ 法務確認の要否
+
+条件：判断が難しい条項は「判断保留」とし、その理由を書いてください。</div>
+
+<!-- ===== 6 ===== -->
+<h2 id="s6">6. 人事・労務</h2>
+
+<h3>6.1 桁違いの効果が出た領域 — 大量の自由記述</h3>
+<div class="case">
+  <div class="hd"><span class="nm">東芝</span><span class="cat">総合電機／10,000名展開</span><span class="hl">サーベイ分析 3か月 → 1日</span></div>
+  <div class="bd">
+    <dl>
+      <dt>実績</dt><dd><strong>従業員サーベイの70,000件のコメントをCopilotが分析し、従来3か月を要していた作業を1日に短縮</strong></dd>
+      <dt>展開</dt><dd>2024年5月発表（「東芝再生プラン」の一環）。当初5,000名の予定を<strong>10,000名へ拡大</strong></dd>
+      <dt>トライアル</dt><dd>400名で実施。<strong>実務利用率95%／1人あたり月平均5.6時間の削減／7割超が継続利用を希望</strong></dd>
+      <dt>施策</dt><dd><strong>ユースケースのメニュー化</strong>＝「このように業務で使うと、こういう回答が得られる」というパターンを提示／<strong>部門別ワークショップ</strong>（画一的な展開をしない）／<strong>Microsoft 365の利用ログとViva Insightsを組み合わせ、個々の働き方に応じたCopilotの使い方を自動推奨</strong></dd>
+      <dt>体制</dt><dd>Chief Digital Officer が統括。コンサルティング／啓発／ガイドライン／環境／運用の5機能で支援。<strong>ライセンスは全社一括ではなく事業部門ごとの予算</strong></dd>
+      <dt>用途</dt><dd>会議録画と要約／PowerPointの資料作成／メール作成支援／<strong>調達プロセスの改善</strong>／プロセス設計の最適化</dd>
+    </dl>
+    <div class="callout ok" style="margin:8px 0 0"><div class="t">この事例の要点</div>
+    <strong>「7万件のコメントを3か月かけて読む」という作業は、多くの企業で“やりきれずに放置されている”。</strong>Copilotはここで最大の効果を出す。貴社でも、従業員アンケート・研修アンケート・顧客の声・ヒヤリハット報告など、<strong>量が多すぎて分析されないまま溜まっている自由記述</strong>を最初の対象にすべきである。</div>
+  </div>
+</div>
+
+<h3>6.2 公式HRシナリオ（M365 Copilotで成立するもの）<span class="cite">[28]</span></h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:82px">領域</th><th style="width:180px">シナリオ</th><th style="width:190px">課題</th><th>使用製品</th></tr></thead>
+<tbody>
+<tr style="background:#e6f5ec"><td>報酬・福利</td><td><strong>ポリシー文書を更新する</strong></td><td>制度変更に伴う文書改訂の煩雑さ</td><td><span class="b b-in">M365 Copilot</span></td></tr>
+<tr style="background:#e6f5ec"><td>エンゲージメント</td><td><strong>従業員の問題解決</strong></td><td>問題対応に時間がかかる</td><td><span class="b b-in">M365 Copilot</span></td></tr>
+<tr style="background:#e6f5ec"><td>採用</td><td><strong>採用プロセスを効率化</strong></td><td>求人票の作成時間</td><td><span class="b b-in">M365 Copilot Chat</span></td></tr>
+<tr><td>タレント</td><td>マネージャーに洞察を提供／社内の異動を管理／転職を簡素化</td><td>指標把握・コンテンツ整理</td><td>M365 Copilot ＋ Studio</td></tr>
+<tr><td>学習</td><td>オンボーディング・育成プロセスの改善</td><td>計画とリソースの不足</td><td>M365 Copilot ＋ Studio</td></tr>
+<tr><td>採用</td><td>候補者検索／採用慣行を分析する</td><td>人材発見、要件の可視性不足</td><td>M365 Copilot ＋ Studio</td></tr>
+<tr><td>報酬・福利</td><td>福利厚生と報酬の合理化</td><td>市場競争力の維持</td><td>M365 Copilot ＋ Studio</td></tr>
+<tr><td>エンゲージメント</td><td>セルフサービスのポリシー質問／組織の健全性指標の改善</td><td>情報アクセス、組織一体性</td><td>M365 Copilot ＋ Studio</td></tr>
+<tr style="background:#f6e7e6"><td>各種</td><td>スマートオンボーディング／スマート学習／タイムシート調整／休暇コンプライアンス／採用アシスタント／賞と表彰</td><td>—</td><td><span class="b b-out">Copilot Studio</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small"><strong>公式が挙げるKPI</strong>：エージェント対応コール数／平均問題解決時間／福利厚生の利用率／<strong>eNPSスコア</strong>／<strong>オンボーディング時間</strong>／<strong>従業員定着率</strong>／採用単価。</p>
+
+<h3>6.3 実務での使い方（事例の裏付けがあるもの）</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:190px">用途</th><th style="width:170px">事例</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><strong>面接報告書の作成</strong></td><td>クレスコ<span class="cite">[3]</span></td><td>取締役常務執行役員の実測で<strong>新入社員面接後の報告書作成が30分→5分（83%減）</strong>。この体験が全社導入（30→1,000ライセンス）の説得材料になった</td></tr>
+<tr><td><strong>面談議事録からの満足度抽出</strong></td><td>SBテクノロジー<span class="cite">[6]</span></td><td>人事部門が面談記録を分析</td></tr>
+<tr><td><strong>従業員サーベイの大量コメント分析</strong></td><td>東芝<span class="cite">[7]</span></td><td>7万件を3か月→1日</td></tr>
+<tr><td><strong>非IT部門向けテーマ別ハンズオン</strong></td><td>クレスコ<span class="cite">[3]</span></td><td><strong>人事・法務など非IT部門向けにテーマを絞ったハンズオンを継続開催</strong>。管理部門への定着施策として有効</td></tr>
+<tr><td>新人チューター</td><td>千代田区<span class="cite">[5]</span></td><td>新人職員向けのチューター機能として活用</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="pb"><button class="cp">コピー</button>【従業員アンケートの自由記述の分析】
+添付：従業員サーベイの自由記述データ
+
+以下の手順で分析してください。
+1. 記述を内容カテゴリに分類し、カテゴリごとの件数を出す
+2. 件数の多い順に上位10カテゴリを提示する
+3. 各カテゴリについて、代表的な記述を2件そのまま引用する
+4. 前向きな意見と課題指摘の比率をカテゴリごとに示す
+
+条件：
+- 個人が特定される記述（氏名・部署が限定される内容）は引用しないこと
+- 件数は実際のデータに基づき、推計値を混ぜないこと
+- 解釈や提言は加えず、事実の集計にとどめること</div>
+<p class="small"><span class="b b-5">注意</span> 人事データの取り扱いは、貴社の生成AI利用ガイドラインおよび個人情報保護法上の安全管理措置に従うこと。氏名等が含まれる元データをそのまま入力してよいかは、事前に社内で確認が必要。</p>
+
+<!-- ===== 7 ===== -->
+<h2 id="s7">7. 調達・購買</h2>
+<div class="case">
+  <div class="hd"><span class="nm">Dow</span><span class="cat">素材化学／従業員10,000名以上・約20%へ展開</span><span class="hl">運送事業で初年度に数百万ドルの節約を見込む</span></div>
+  <div class="bd">
+    <dl>
+      <dt>使用製品</dt><dd><strong>Microsoft 365 Copilot</strong> および Microsoft Copilot Studio（公式事例に明記）</dd>
+      <dt>中核用途</dt><dd><strong>運送請求書の分析</strong>＝運賃料金・発生費用・請求額がレート契約と合致しているかを確認し、請求書の矛盾をリアルタイムで検出して過大請求を防止</dd>
+      <dt>効果</dt><dd>初年度の運送事業で<strong>数百万ドルの節約</strong>を予想。年間運送費は数十億ドル規模で、Copilotが過請求をデジタルに特定</dd>
+      <dt>その他</dt><dd>プロジェクト調査・データ分析でデータ収集時間を短縮</dd>
+    </dl>
+    <div class="quote">矛盾がすぐにハイライトされ、問題をより積極的に修正できる
+      <span class="who">— ロジスティクス部門マネージャー Tami Sowle 氏</span></div>
+    <div class="callout warn" style="margin:8px 0 0"><div class="t">読み方の注意</div>
+    メールからPDF請求書を自動処理する部分は<strong>自律エージェント（Copilot Studio）</strong>である。<strong>Microsoft 365 Copilot 単体でできるのは「人が請求書と契約条件を並べて突合させ、差異を指摘させる」ところまで</strong>。それでも「契約レートとの突合」という着眼点自体は、貴社の保守契約・部材調達にそのまま適用できる。</div>
+  </div>
+</div>
+<p class="small">なお東芝も<strong>調達プロセスの改善</strong>を用途として挙げている<span class="cite">[7]</span>。公式Financeシナリオにも Supplier RFP／Supplier quality optimization／Contract management が M365 Copilot 対応として存在する<span class="cite">[22]</span>。</p>
+
+<div class="pb"><button class="cp">コピー</button>【請求内容と契約条件の突合】
+添付①：取引先との契約書（料金表を含む）　添付②：当月の請求明細
+
+②の各明細が①の料金・条件と整合しているかを確認し、次の表にしてください。
+列：明細項目／請求額／契約上の単価・条件／整合の可否／差異額／確認事項
+
+条件：
+- ①に記載のない項目は「契約に定めなし＝要確認」としてください
+- 計算は請求明細と契約書の数値のみを使い、推測を混ぜないこと
+- 最終的な支払判断は担当者が行うため、断定的な指摘は避けてください</div>
+
+<!-- ===== 8 ===== -->
+<h2 id="s8">8. 従業員1,000〜3,000名規模の事例</h2>
+<p class="small">貴社と同規模帯（ライセンス数900〜1,600）で、Microsoft 365 Copilot を全社導入した6組織。すべて Microsoft 公式事例<span class="cite">[1]〜[6]</span>。<span class="b b-1">一次情報</span></p>
+
+<h3 id="s8-1">8.1 一覧比較</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr>
+<th style="width:104px">組織</th><th style="width:76px">業種</th><th style="width:120px">規模・時期</th>
+<th style="width:80px">利用率</th><th style="width:150px">定量効果</th><th>この規模帯ならではの特徴</th>
+</tr></thead>
+<tbody>
+<tr><td><strong>SBテクノロジー</strong><span class="cite">[6]</span></td><td>IT</td><td>1,100名<br>2024/9決定→<strong>11月全社</strong></td><td><strong>92%</strong></td><td>「時間削減ではなく時間の使い方の変化」を指標化</td><td><strong>導入決定から2か月で全社</strong>。賞金100万円のコンテスト（応募490件超）＋営業部門のMBOに必須項目化＋Viva Insightsで高頻度ユーザーを特定しヒアリング</td></tr>
+
+<tr><td><strong>JCB</strong><span class="cite">[4]</span></td><td>金融</td><td>440→1,000→1,600<br>2024/1〜10</td><td><strong>83%</strong><br>（半年平均）</td><td>PoCで1人月5時間見込み→本格導入後<strong>約6時間/月</strong></td><td><strong>週次Tips配信</strong>＋勉強会動画の受講必須化＋ガイドライン小テスト。<strong>製品条項・データ保護規約の参照でリスクアセスメントがスムーズに完了</strong></td></tr>
+
+<tr><td><strong>日本郵船</strong><span class="cite">[2]</span></td><td>海運・物流</td><td>約1,500ライセンス<br><strong>2025/12</strong>（予定より約3か月前倒し）</td><td><strong>80〜90%</strong></td><td>—（定性的に業務効率化を実感）</td><td><strong>経営層の即断</strong>で段階導入から全社導入へ転換。Microsoft Unifiedの支援で月次チャネル移行（PC約1,500台）の課題を解決。<strong>「Copilotラジオ」</strong>を制作</td></tr>
+
+<tr><td><strong>OBC</strong><span class="cite">[1]</span></td><td>IT</td><td>50→154→<strong>1,115</strong><br>2026/2時点</td><td><strong>90%前後</strong></td><td><strong>ROI 1.78</strong>（6か月の支援価値5.75億円／ライセンス費3.22億円）</td><td>新入社員104人全員に配布し研修段階から教育。<strong>会議室スピーカーの整備と音声プロファイル登録で議事録精度を改善</strong>。長期未利用者からライセンス回収</td></tr>
+
+<tr><td><strong>クレスコ</strong><span class="cite">[3]</span></td><td>SIer</td><td>30→60→<strong>1,000</strong><br>2024/4〜2025/1</td><td><strong>90%以上</strong><br>（導入半年で）</td><td>トライアルで<strong>月10時間</strong>の削減を確認／面接報告書 30分→5分</td><td>社長直轄の<strong>「生成AIビジネス変革研究室」</strong>（2024/7設置）。<strong>現場が先に契約書をレビューしてから法務へ</strong>という運用改善。人事・法務など<strong>非IT部門向けテーマ別ハンズオン</strong>を継続</td></tr>
+
+<tr><td><strong>千代田区</strong><span class="cite">[5]</span></td><td>自治体</td><td>150→300→<strong>約900</strong><br>2024/8〜2025/10</td><td><strong>92→95%</strong></td><td>月平均<strong>約300時間</strong>（1人2時間）／継続利用意向 97→<strong>99%</strong></td><td><strong>「なんでも相談会」を毎週→隔週→月1と計画的に減衰</strong>。「いいね選手権」で優秀プロンプトを表彰</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout ok">
+<div class="t">この規模帯の共通点</div>
+<ol style="margin:6px 0 0">
+<li><strong>短期一括展開が成立している。</strong>SBテクノロジーは2か月、日本郵船は予定より3か月前倒し、クレスコはトライアル30から一気に1,000。<strong>大企業型の多段階展開は必須ではない</strong></li>
+<li><strong>意思決定者が近い。</strong>クレスコは社長直轄組織、日本郵船は経営層の即断、SBテクノロジーはMBOへの組み込み。<strong>1,000名規模では経営との距離の近さが最大の武器</strong></li>
+<li><strong>利用率は80〜92%に収束している。</strong>大企業事例（80〜96%）と遜色ない。規模の不利はない</li>
+<li><strong>推進は少人数で回している。</strong>専任の大所帯を作った例はなく、既存部門＋研究室・委員会という形が多い</li>
+</ol>
+</div>
+
+<h3 id="s8-2">8.2 6社のうち、貴社に転用価値が高い3社</h3>
+
+<div class="case">
+  <div class="hd"><span class="nm">クレスコ</span><span class="cat">SIer／1,000ライセンス</span><span class="hl">30ライセンスの体験を1,000へ広げた説得プロセス</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2024年4月 <strong>30ライセンス</strong>でトライアル開始（品質・プロセス統括本部、開発推進室中心）→ 2024年7月 効果検証を実施し役員へ追加30 → <strong>2025年1月 1,000ライセンスで全社導入</strong></dd>
+      <dt>体制</dt><dd>2024年7月に<strong>社長直轄の「生成AIビジネス変革研究室」</strong>を設置。基礎研究チームと実務適用推進チームの2チーム構成。重点テーマは①顧客への新たな価値創出 ②生成AIを利用した社内デジタル変革 ③生成AI時代に向けた人財育成</dd>
+      <dt>効果</dt><dd>トライアルのアンケートで<strong>月10時間の削減効果</strong>を確認しROIもクリア。個別事例では<strong>新入社員面接後の報告書作成が30分→5分（83%削減）</strong></dd>
+      <dt>利用率</dt><dd>導入から半年で<strong>90%以上</strong></dd>
+      <dt>管理部門の変化</dt><dd><strong>法務</strong>：製造部門が先にCopilotで契約書をレビューしてから法務へ回す運用に変更し、問い合わせ件数と修正箇所が削減／<strong>提案資料</strong>：提案書をCopilotに読ませて顧客視点の評価を得て、自らの視点との相違から気づきを得る／<strong>市民開発</strong>：コーディング未経験の管理部門がCopilotを活用して開発</dd>
+      <dt>教育</dt><dd>2023年に全従業員へ生成AIの基本教育（ハルシネーション等の注意点を周知）→ Microsoft提供のe-ラーニング → Teams内にAI専用チャネルを開設 → <strong>人事・法務など非IT部門向けにテーマ別ハンズオンを継続開催</strong></dd>
+      <dt>苦労</dt><dd><strong>トライアルの30倍以上となる1,000ライセンスの全社導入決定には経営層内で議論が発生。</strong>取締役が自身の体験（面接報告書30分→5分）を伝えて有効性を実証し、「最高の技術を発揮する会社」という先行投資の考え方で説得した</dd>
+    </dl>
+    <div class="quote">重要なのは効率化ではなく、生まれた時間をお客様理解に充てること
+      <span class="who">— クレスコ（事例本文より）<span class="cite">[3]</span></span></div>
+    <div class="callout ok" style="margin:8px 0 0"><div class="t">貴社への転用</div>
+    <strong>役員自身が自分の業務で実測した数字（30分→5分）が、全社導入の意思決定を動かした</strong>という点が本事例の核心。貴社は既に全社配布済みであるため、同じ構図を<strong>「役員・部門長が自分の業務でCopilotを使い、その実測値を役員会で報告する」</strong>形に置き換えると、活用率向上の推進力になる。第1巻の提案7（管理職自身の利用）とも一致する。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">日本郵船</span><span class="cat">海運・物流／約1,500ライセンス</span><span class="hl">予定より約3か月前倒しで全社導入</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2025年12月に約1,500ライセンスで全社導入。<strong>当初予定より約3か月前倒し</strong>。段階導入から全社導入への転換は<strong>経営層の即断</strong>が加速要因</dd>
+      <dt>体制</dt><dd>DX推進グループ（グループ長代理＋スマートワークチーム兼ユーザーサポートチーム）</dd>
+      <dt>技術的な壁</dt><dd><strong>月次チャネルへの更新移行時、PC約1,500台の更新作業が課題に。「更新作業には PC 1台につき30分ほどかかっていた」</strong>というマンパワー不足を Microsoft Unified の技術サポートで解決</dd>
+      <dt>定着施策</dt><dd>エグゼクティブセッション／AIエージェントのプレゼンテーション／ライセンス所有者対象のワークショップ／<strong>「Copilotラジオ」（新機能・活用事例の紹介）</strong>／Teams上のコミュニティでの事例共有</dd>
+      <dt>利用率</dt><dd>アクティブユーザー率 <strong>80〜90%</strong>を維持</dd>
+      <dt>用途</dt><dd>Teams会議の議事録作成／英文翻訳／マーケティング調査／<strong>過去の経営会議議事録を学習したAIエージェントによる資料添削・壁打ち</strong>／経営層によるマーケットリポートの作成</dd>
+    </dl>
+    <div class="quote">2025年の正月休み明けに、わずか2週間ほどのあいだに驚異的に機能が向上しており、「これはいける」と直感しました
+      <span class="who">— DX推進グループ長代理 髙﨑晃彦氏<span class="cite">[2]</span></span></div>
+    <div class="callout warn" style="margin:8px 0 0"><div class="t">貴社への転用（技術面の警告）</div>
+    <strong>「PC1台につき30分の更新作業 × 台数」という壁は、1,000〜1,500台規模で必ず顕在化する。</strong>第1巻で挙げた日本製鉄の更新チャネル問題と同種であり、この規模帯に共通する落とし穴である。<strong>「Copilotラジオ」</strong>は、社内ラジオ形式で新機能を配信する低コストな定着施策として貴社でも模倣しやすい。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">SBテクノロジー</span><span class="cat">IT／1,100名</span><span class="hl">導入決定から2か月で全社・利用率92%</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2024年9月に導入決定、<strong>2か月後の11月に全社1,100人が利用開始</strong></dd>
+      <dt>利用率</dt><dd>月間アクティブユーザー率 <strong>92%</strong></dd>
+      <dt>決め手となった4施策</dt><dd>①<strong>賞金100万円の生成AI活用ビジネスコンテスト（応募490件以上）</strong> ②<strong>営業部門の目標管理（MBO）にCopilot活用を必須項目化</strong> ③全社員参加必須の勉強会＋初心者向け講座＋個別フォローアップ ④<strong>Viva Insightsで高頻度ユーザーを特定してヒアリング</strong></dd>
+      <dt>指標</dt><dd>「時間削減ではなく<strong>時間の使い方の変化</strong>」を重視し、定性・定量の両面で測定</dd>
+      <dt>管理部門の用途</dt><dd>人事部門：<strong>面談議事録から満足度を抽出</strong></dd>
+      <dt>前提条件</dt><dd>Microsoft 365 E5のセキュア環境と<strong>SharePoint Onlineでのデータ一元管理</strong>が、スムーズな導入の前提になったと明記</dd>
+    </dl>
+  </div>
+</div>
+
+<!-- ===== 9 ===== -->
+<h2 id="s9">9. 業種別の事例（Microsoft 365 Copilot に限定）</h2>
+<p class="small">貴社と異なる業種で、業務効率化そのものに焦点が当たっている事例。規模の大小を問わず、<strong>業務の型として転用できるもの</strong>を選んだ。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:110px">企業</th><th style="width:96px">業種</th><th style="width:104px">規模</th><th style="width:180px">定量効果</th><th>業務効率化の中身</th></tr></thead>
+<tbody>
+<tr><td><strong>東芝</strong><span class="cite">[7]</span></td><td>総合電機</td><td>10,000名展開<br>（トライアル400名）</td><td><strong>月5.6時間/人</strong>／実務利用率95%／継続希望7割超／<strong>サーベイ分析 3か月→1日</strong></td><td>会議録画と要約、資料作成、メール作成、<strong>調達プロセス改善</strong>、プロセス設計の最適化。<strong>ユースケースのメニュー化</strong>と<strong>部門別ワークショップ</strong>、Viva Insightsによる個別推奨</td></tr>
+
+<tr><td><strong>キリングループ</strong><span class="cite">[8]</span></td><td>食品・飲料<br>（医薬・ヘルスサイエンス含む）</td><td>国内15,000名超<br>導入約6か月で<strong>6,000名超</strong></td><td>利用率 <strong>80%以上</strong>を維持／12月のセミナーに<strong>4,000名が自主参加</strong></td><td><strong>ボトムアップ徹底</strong>＝「ツールの使い方を教えるより、まず“やってみよう”という機運を作る」。<strong>約500名の自発的アンバサダー「Budicle」</strong>。相談会（当初参加ゼロ）→Teams上のQ&Aへ転換、セミナーを2〜3時間→<strong>30分に圧縮</strong>、<strong>AI抵抗が少ない新入社員を進行役に起用</strong>、内容はあえて簡単なものから</td></tr>
+
+<tr><td><strong>Dow</strong><span class="cite">[10]</span></td><td>素材化学</td><td>10,000名以上<br>（約20%へ展開）</td><td>運送事業で初年度<strong>数百万ドル</strong>の節約見込み</td><td><strong>運送請求書と契約レートの突合</strong>による過大請求の検出。プロジェクト調査のデータ収集時間短縮</td></tr>
+
+<tr><td><strong>CDW</strong><span class="cite">[9]</span></td><td>IT商社</td><td>10,000名</td><td><strong>生産性向上85%</strong>／仕事の質改善88%／タスク完了の高速化77%／精神的負担の軽減80%</td><td>会議サマリーで「メモ取りでなく議論に集中」／メールサマリーで日次活動と行動項目の抽出／資料作成。<strong>Viva Engageで社内コミュニティ「Brainwave」を構築</strong>し、Viva Learningで必須研修</td></tr>
+
+<tr><td><strong>Megacable</strong><span class="cite">[11]</span></td><td>通信</td><td>11,000名超</td><td>—</td><td><strong>営業組織約2,000名</strong>が製品・価格情報へのアクセスにCopilotを使用し顧客対応を改善</td></tr>
+
+<tr><td><strong>三井物産</strong><span class="cite">[12]</span></td><td>商社</td><td>約5,000</td><td>MAU <strong>96〜100%</strong></td><td>個別相談会を本社で週1回・<strong>延べ120回</strong>。各部門にキーユーザー。メッセージを「楽しい」→「こんな使い方をしている人がカッコイイ」へ転換</td></tr>
+
+<tr><td><strong>学情</strong><span class="cite">[13]</span></td><td>人材<br>（東証プライム）</td><td>研修は各回200〜250名×6回</td><td>3か月で<strong>5,004時間</strong>削減・<strong>1,305万円</strong>のコスト削減／アクティブ率<strong>100%</strong></td><td>Teams会議の議事録、商談メモ、Outlookのメール要約・下書き。<strong>ヒアリングを経てコピペ可能なプロンプト集と部門別ユースケース集を作成</strong>。新入社員は業務開始前研修にハンズオンを組込</td></tr>
+
+<tr><td><strong>ユーザーサイド</strong><span class="cite">[14]</span></td><td>IT（中堅）</td><td>営業推進課から</td><td>月<strong>10時間</strong>の残業削減</td><td>Excelレポート自動化・マクロ生成・Power BIダッシュボード（初回約1か月で4つ）／大量メールの要約とリスト化／Teams録画から議事録とアクションリスト。<strong>「スモールスタートが重要」</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">キリングループ</span><span class="cat">食品・飲料／国内15,000名超</span><span class="hl">ボトムアップ徹底で6か月・6,000名超</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2025年6月にキリンホールディングスで全社導入。<strong>約6か月で6,000名超が利用</strong>、利用率<strong>80%以上</strong>を維持</dd>
+      <dt>目標</dt><dd>「KIRIN Digital Vision 2035」＝<strong>2035年までに人がやるべきでない仕事をすべてなくす</strong></dd>
+      <dt>体制</dt><dd>グループ各社のCIO・チーフデジタルオフィサーが率いる<strong>AI推進委員会</strong>。デジタルICT戦略部が全体戦略と人材育成を担当。<strong>キリンビジネスシステムが実装ハブとしてMicrosoftとの窓口</strong></dd>
+      <dt>アンバサダー制度</dt><dd><strong>「Budicle」＝部門横断の約500名の自発的な伝道師。</strong>ミニワークショップ、ユースケース共有、ピアメンタリングを実施。<strong>トップダウンの指示は最小限にとどめ、有機的なリーダーシップの育成を重視</strong></dd>
+      <dt>障壁を下げた工夫</dt><dd><strong>①対面の相談会は当初参加者ゼロ → Teams上のQ&A形式に転換 ②セミナーを2〜3時間から30分のモジュールに圧縮 ③AIへの抵抗が少ない新入社員を進行役に起用 ④あえて「簡単な」基礎内容から開始</strong></dd>
+      <dt>実績</dt><dd>12月のセミナーには<strong>4,000名が自主参加</strong></dd>
+      <dt>用途</dt><dd>画像生成とスライド作成／メール下書きとコーチング／Teamsのファシリテーション機能／RAGを用いたヘルプデスクエージェント／決裁書作成エージェントのチーム内共有</dd>
+    </dl>
+    <div class="quote">ツールの使い方やスキルを教えることよりも、AIへの興味を喚起し、自発的な関与を促すことを優先している
+      <span class="who">— デジタルICT戦略部 辻氏（要旨）<span class="cite">[8]</span></span></div>
+    <div class="callout ok" style="margin:8px 0 0"><div class="t">貴社への転用（現場比率が高い企業に効く）</div>
+    <strong>「対面の相談会に誰も来なかったのでTeams上のQ&Aに変えた」「2〜3時間のセミナーを30分に圧縮した」</strong>という失敗と修正の記録は、本調査でも稀な具体性を持つ。<strong>現場作業者が多く長時間の研修に出られない貴社では、この30分モジュール化がそのまま必要になる。</strong>また「新入社員を進行役にする」のは、九州電力のリバースメンタリング（第1巻）と同じ発想であり、費用ゼロで実行できる。</div>
+  </div>
+</div>
+
+<!-- ===== 10 ===== -->
+<h2 id="s10">10. 管理部門で効果が出た事例（数値のあるものだけ）</h2>
+<p class="small">本調査で確認できた、<strong>管理・間接部門の業務に紐づく定量値</strong>を一覧化した。いずれもMicrosoft 365 Copilotの事例。<span class="b b-1">一次情報</span></p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:120px">業務</th><th style="width:110px">企業</th><th style="width:170px">効果</th><th>備考・算定条件</th></tr></thead>
+<tbody>
+<tr style="background:#eaf6f1"><td><strong>従業員サーベイの自由記述分析</strong></td><td>東芝<span class="cite">[7]</span></td><td><strong>3か月 → 1日</strong><br>（7万件のコメント）</td><td>本調査で確認できた<strong>最大の削減幅</strong>。大量の非構造テキストほど効果が出る</td></tr>
+<tr style="background:#eaf6f1"><td><strong>面接報告書の作成</strong></td><td>クレスコ<span class="cite">[3]</span></td><td><strong>30分 → 5分（83%減）</strong></td><td>取締役常務執行役員の実測。1面接あたり</td></tr>
+<tr style="background:#eaf6f1"><td><strong>契約書の一次レビュー</strong></td><td>クレスコ<span class="cite">[3]</span></td><td>法務への<strong>問い合わせ件数と修正箇所が削減</strong></td><td>数値は非公開。現場が先にレビューする運用変更による</td></tr>
+<tr><td>運送請求書と契約レートの突合</td><td>Dow<span class="cite">[10]</span></td><td>運送事業で初年度<strong>数百万ドル</strong></td><td>自律エージェント部分はCopilot Studio。年間運送費は数十億ドル規模</td></tr>
+<tr><td>間接業務全般（1人あたり）</td><td>東芝<span class="cite">[7]</span></td><td><strong>月5.6時間</strong></td><td>400名トライアルの平均。実務利用率95%</td></tr>
+<tr><td>間接業務全般（1人あたり）</td><td>クレスコ<span class="cite">[3]</span></td><td><strong>月10時間</strong></td><td>トライアル参加者アンケート。ROIもクリアと明記</td></tr>
+<tr><td>情報収集・検索（1人あたり）</td><td>JCB<span class="cite">[4]</span></td><td>PoCで<strong>月5時間</strong>→本格導入後<strong>約6時間</strong></td><td>PoCは300人中7割が削減を実感。本格導入後はユースケーストップ5の合計</td></tr>
+<tr><td>プログラムコード作成</td><td>JCB<span class="cite">[4]</span></td><td><strong>月13時間</strong></td><td>マーケティング部門のデータ分析用途。<strong>用途別で最大</strong></td></tr>
+<tr><td>議事録・要約・内容把握</td><td>JCB<span class="cite">[4]</span></td><td>月1.4時間</td><td>用途別内訳として公開されている数少ない例</td></tr>
+<tr><td>全社の業務時間</td><td>学情<span class="cite">[13]</span></td><td>3か月で<strong>5,004時間</strong>／<strong>1,305万円</strong></td><td>時間単価は非公開</td></tr>
+<tr><td>残業時間</td><td>ユーザーサイド<span class="cite">[14]</span></td><td>月<strong>10時間</strong>削減</td><td>営業推進課</td></tr>
+<tr><td>生産性の主観評価</td><td>CDW<span class="cite">[9]</span></td><td><strong>85%</strong>が生産性向上と回答<br>88%が仕事の質改善</td><td>10,000名展開後の調査</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">この表の読み方</div>
+<strong>効果が大きいのは「一つひとつは小さいが件数が多い作業」と「量が多すぎて誰も手を付けていない作業」の2種類</strong>である。前者は面接報告書（30分→5分）や請求書突合、後者はサーベイ分析（3か月→1日）。<br>
+逆に、<strong>件数が少なく一件あたりの判断が重い業務（会計処理の決定、統制の有効性評価、開示文言の確定）では効果が出にくく、リスクだけが増える。</strong>着手順はこの原則で決めるべきである。
+</div>
+
+<!-- ===== 11 ===== -->
+<h2 id="s11">11. 決算期の運用モデル</h2>
+<p class="small"><span class="b b-4">当方試算</span> 事例と公式シナリオを、上場企業の決算カレンダーに配置した当方の設計。数値はすべて人が確定させる前提。</p>
+
+<h3>11.1 月次のサイクル</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:88px">時期</th><th style="width:200px">業務</th><th style="width:66px">可否</th><th>Copilotの使い方</th></tr></thead>
+<tbody>
+<tr><td>月初〜締め</td><td>各部門への資料提出依頼と督促</td><td><span class="b b-in">可</span></td><td>Outlookで依頼文を一括作成。Teamsで未提出者のリマインド文を作成</td></tr>
+<tr><td>締め作業中</td><td>仕訳計上・勘定照合</td><td><span class="b b-out">不可</span></td><td>会計システム内の作業。Copilotは関与しない<span class="cite">[20]</span></td></tr>
+<tr><td>締め後</td><td><strong>手元Excelの整形・集計</strong></td><td><span class="b b-in">可</span></td><td>Copilot in Excel。書式統一・数式提案・クレンジング</td></tr>
+<tr><td>締め後</td><td><strong>予実差異の要因整理</strong></td><td><span class="b b-in">可</span></td><td>Analystで外れ値・傾向を検出<span class="cite">[24]</span>。Excel Skillsで差異分析の手順を定義<span class="cite">[23]</span></td></tr>
+<tr><td>締め後</td><td><strong>月次報告資料の下書き</strong></td><td><span class="b b-in">可</span></td><td>Word／PowerPointのCopilot。<strong>数値は人が入れる</strong></td></tr>
+<tr><td>報告後</td><td>経営会議での質疑の整理</td><td><span class="b b-in">可</span></td><td>Teams会議の要約とアクション抽出</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>11.2 四半期・年度のサイクル</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:88px">時期</th><th style="width:200px">業務</th><th style="width:66px">可否</th><th>Copilotの使い方と注意</th></tr></thead>
+<tbody>
+<tr><td>決算日前</td><td>決算スケジュールの作成と周知</td><td><span class="b b-in">可</span></td><td>前期の実績から今期の工程表案を作成</td></tr>
+<tr><td>決算作業中</td><td>監査法人への提出資料の整理</td><td><span class="b b-in">可</span></td><td>依頼リストの整理と進捗管理</td></tr>
+<tr><td>決算作業中</td><td><strong>監査法人からの照会への回答整理</strong></td><td><span class="b b-in">可</span></td><td>質問状を分解し、必要資料と担当部署を整理（第2章のプロンプト参照）</td></tr>
+<tr><td>開示前</td><td>前期開示書類との差分整理</td><td><span class="b b-in">可</span></td><td><strong>公表済み書類のみを対象にする。未公表の数値は入力しない</strong></td></tr>
+<tr><td>開示前</td><td>「事業等のリスク」等の記述情報の構成案</td><td><span class="b b-in">可</span></td><td>構成と論点まで。文言は人が確定</td></tr>
+<tr><td>開示前</td><td>開示書類の最終稿の生成</td><td><span class="b b-out">避ける</span></td><td>虚偽記載の法的責任</td></tr>
+<tr><td>開示後</td><td>決算説明会の書き起こし要約・Q&A整理</td><td><span class="b b-in">可</span></td><td>Teams録画から</td></tr>
+<tr><td>総会前</td><td><strong>想定問答の洗い出し</strong></td><td><span class="b b-in">可</span></td><td>網羅性の担保に使う。<strong>回答案は人が書く</strong>（第3章のプロンプト参照）</td></tr>
+<tr><td>期中</td><td>会計基準改正への対応・社内規程の改訂</td><td><span class="b b-in">可</span></td><td>公式シナリオ「Update a guidance document」<span class="cite">[22]</span></td></tr>
+<tr><td>期中</td><td>内部監査の調書ドラフト・質問リスト</td><td><span class="b b-in">可</span></td><td>第4章参照。<strong>評価と結論は監査人が記載</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout ng">
+<div class="t">決算期に必ず守るべき3つのルール（当方提案）</div>
+<ol style="margin:6px 0 0">
+<li><strong>未公表の決算数値をプロンプトに入力しない。</strong>インサイダー情報に該当し得る。数値を伏せた構成・文案の相談にとどめる運用を、決算期の前に文書で周知する</li>
+<li><strong>Copilotが生成した数値は必ず原資料と突合する。</strong>要約の過程で数値が変形するリスクがある。「AIの出力を根拠にしない」を明文化する</li>
+<li><strong>開示書類・監査調書では、AI利用箇所を記録に残す。</strong>Excelの Show Changes による帰属表示<span class="cite">[23]</span>が使える。<span class="b b-5">要確認</span> 貴社テナントでの提供状況は実機確認が必要</li>
+</ol>
+</div>
+
+<!-- ===== 12 ===== -->
+<h2 id="s12">12. 管理部門ユースケース38</h2>
+<p class="small">すべて <strong>Microsoft 365 Copilot 単体</strong>で実行可能なもののみ。「即」＝今日から可能、「要」＝知識源の整備またはエージェント作成が必要。</p>
+
+<h4>A. 経理・財務（8件）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:46px">ID</th><th style="width:200px">ユースケース</th><th style="width:40px">区分</th><th style="width:120px">アプリ</th><th>根拠</th></tr></thead>
+<tbody>
+<tr><td>F-01</td><td><strong>予実差異の要因整理と説明文のドラフト</strong></td><td>即</td><td>Excel／Analyst</td><td>Analystの統計・傾向・外れ値検出<span class="cite">[24]</span></td></tr>
+<tr><td>F-02</td><td>月次報告資料・取締役会報告の下書き</td><td>即</td><td>Word／PPT</td><td>文書生成の基本機能</td></tr>
+<tr><td>F-03</td><td>Excelデータの整形・書式統一・クレンジング</td><td>即</td><td>Excel</td><td>公式手順に明記<span class="cite">[20]</span></td></tr>
+<tr><td>F-04</td><td><strong>会計基準改正に伴う社内規程の改訂案</strong></td><td>即</td><td>Word</td><td>公式「Update a guidance document」<span class="cite">[22]</span></td></tr>
+<tr><td>F-05</td><td>会計文書の要件適合チェック</td><td>即</td><td>Word／Chat</td><td>公式「Accounting document evaluation」<span class="cite">[22]</span></td></tr>
+<tr><td>F-06</td><td>監査法人からの照会の分解と回答整理</td><td>即</td><td>Chat</td><td>文書整理の範疇</td></tr>
+<tr><td>F-07</td><td>決算スケジュールの依頼文・督促文の一括作成</td><td>即</td><td>Outlook</td><td>—</td></tr>
+<tr><td>F-08</td><td><strong>経理規程・処理基準の問い合わせ対応エージェント</strong></td><td>要</td><td>エージェントビルダー</td><td>公式HR「セルフサービスのポリシー質問」<span class="cite">[28]</span>と同型</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>B. 開示・IR（6件）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:46px">ID</th><th style="width:200px">ユースケース</th><th style="width:40px">区分</th><th style="width:120px">アプリ</th><th>注意</th></tr></thead>
+<tbody>
+<tr><td>D-01</td><td><strong>前期開示書類との差分整理・記載漏れチェック</strong></td><td>即</td><td>Word／Chat</td><td>公表済み書類のみ</td></tr>
+<tr><td>D-02</td><td>記述情報（事業等のリスク等）の構成案</td><td>即</td><td>Word</td><td>構成まで。文言は人が確定</td></tr>
+<tr><td>D-03</td><td><strong>株主総会の想定問答の洗い出し</strong></td><td>即</td><td>Chat</td><td>質問の列挙のみ。回答案は作らせない</td></tr>
+<tr><td>D-04</td><td>決算説明会の書き起こし要約・Q&A整理</td><td>即</td><td>Teams</td><td>—</td></tr>
+<tr><td>D-05</td><td>投資家・アナリスト面談メモの整理と論点抽出</td><td>即</td><td>Chat／Word</td><td>—</td></tr>
+<tr><td>D-06</td><td>統合報告書の原稿ドラフト</td><td>即</td><td>Word</td><td>法定開示でないため相対的に低リスク</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>C. 内部統制・監査・リスク（6件）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:46px">ID</th><th style="width:200px">ユースケース</th><th style="width:40px">区分</th><th style="width:120px">アプリ</th><th>注意</th></tr></thead>
+<tbody>
+<tr><td>A-01</td><td>監査調書のドラフト作成</td><td>即</td><td>Word</td><td>結論・評価は監査人が記載</td></tr>
+<tr><td>A-02</td><td>被監査部門へのヒアリング質問リスト</td><td>即</td><td>Chat</td><td>網羅性の担保</td></tr>
+<tr><td>A-03</td><td><strong>過去の指摘事項の傾向分析</strong></td><td>即</td><td>Analyst</td><td>繰り返し発生領域の特定</td></tr>
+<tr><td>A-04</td><td>規程と実務手順の突合・齟齬の指摘</td><td>即</td><td>Word／Chat</td><td>—</td></tr>
+<tr><td>A-05</td><td>法令改正の要点整理と社内影響の洗い出し</td><td>即</td><td>Chat</td><td><strong>出典の確認は必ず人が行う</strong></td></tr>
+<tr><td>A-06</td><td>コンプライアンス教育の教材・台本作成</td><td>即</td><td>Word／PPT</td><td>公式Legal「Compliance Video開発」<span class="cite">[27]</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>D. 法務・契約（6件）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:46px">ID</th><th style="width:200px">ユースケース</th><th style="width:40px">区分</th><th style="width:120px">アプリ</th><th>根拠</th></tr></thead>
+<tbody>
+<tr style="background:#eaf6f1"><td>L-01</td><td><strong>現場による契約書の一次セルフレビュー</strong></td><td>即</td><td>Word／Chat</td><td><strong>クレスコの実運用</strong><span class="cite">[3]</span>＋公式シナリオ<span class="cite">[26]</span></td></tr>
+<tr><td>L-02</td><td>自社ひな形との差分抽出・比較表</td><td>即</td><td>Word</td><td>公式手順4「複数契約の比較表作成」<span class="cite">[26]</span></td></tr>
+<tr><td>L-03</td><td>複雑な契約条項の抽出</td><td>即</td><td>Chat</td><td>公式手順3<span class="cite">[26]</span></td></tr>
+<tr><td>L-04</td><td>契約交渉の経緯（メールスレッド）の要約</td><td>即</td><td>Chat</td><td>公式手順1<span class="cite">[26]</span></td></tr>
+<tr><td>L-05</td><td>法務向けブリーフ資料の作成</td><td>即</td><td>Teams／Word</td><td>公式手順6<span class="cite">[26]</span></td></tr>
+<tr><td>L-06</td><td>ライセンス契約の交渉条件の分析</td><td>即</td><td>Word／Chat</td><td>公式「ライセンス契約交渉」<span class="cite">[25]</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>E. 人事・労務（7件）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:46px">ID</th><th style="width:200px">ユースケース</th><th style="width:40px">区分</th><th style="width:120px">アプリ</th><th>根拠</th></tr></thead>
+<tbody>
+<tr style="background:#eaf6f1"><td>H-01</td><td><strong>従業員サーベイの自由記述の分類・集計</strong></td><td>即</td><td>Analyst／Excel</td><td><strong>東芝：7万件を3か月→1日</strong><span class="cite">[7]</span></td></tr>
+<tr style="background:#eaf6f1"><td>H-02</td><td><strong>面接報告書の作成</strong></td><td>即</td><td>Word／Chat</td><td><strong>クレスコ：30分→5分</strong><span class="cite">[3]</span></td></tr>
+<tr><td>H-03</td><td>面談議事録からの傾向抽出</td><td>即</td><td>Chat</td><td>SBテクノロジー<span class="cite">[6]</span></td></tr>
+<tr><td>H-04</td><td>就業規則・人事制度の改訂案</td><td>即</td><td>Word</td><td>公式「ポリシー文書を更新する」<span class="cite">[28]</span></td></tr>
+<tr><td>H-05</td><td>求人票・募集要項の作成</td><td>即</td><td>Chat</td><td>公式「採用プロセスを効率化」<span class="cite">[28]</span></td></tr>
+<tr><td>H-06</td><td>研修資料・eラーニング台本の作成</td><td>即</td><td>Word／PPT</td><td>—</td></tr>
+<tr><td>H-07</td><td><strong>人事制度・福利厚生のFAQエージェント</strong></td><td>要</td><td>エージェントビルダー</td><td>東京建物の人事部FAQ（第1巻）＋公式<span class="cite">[28]</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>F. 調達・購買・総務（5件）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:46px">ID</th><th style="width:200px">ユースケース</th><th style="width:40px">区分</th><th style="width:120px">アプリ</th><th>根拠</th></tr></thead>
+<tbody>
+<tr><td>P-01</td><td><strong>請求内容と契約条件の突合</strong></td><td>即</td><td>Excel／Chat</td><td>Dow<span class="cite">[10]</span>（自律処理部分は対象外）</td></tr>
+<tr><td>P-02</td><td>ベンダー提案・見積の比較評価表</td><td>即</td><td>Word／Excel</td><td>公式「Supplier RFP」<span class="cite">[22]</span></td></tr>
+<tr><td>P-03</td><td>取引先の与信・調査情報の整理</td><td>即</td><td>Chat</td><td>Web検索の可否は貴社統制方針に従う</td></tr>
+<tr><td>P-04</td><td>稟議・申請書の要約と論点抽出</td><td>即</td><td>Chat／Word</td><td>決裁者の確認時間を短縮</td></tr>
+<tr><td>P-05</td><td>社内文書・通達の作成と平易化</td><td>即</td><td>Word</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout ok">
+<div class="t">着手順の推奨</div>
+<strong>第1弾（今週から）：L-01（契約書の一次セルフレビュー）／H-01（サーベイの自由記述分析）／F-01（予実差異の説明文）</strong><br>
+理由は、①いずれも追加ライセンス・接続が不要 ②いずれも<strong>実在企業の数値裏付けがある</strong> ③管理部門の3つの異なる部署に同時に成功体験が生まれる、の3点。第1巻の90日ロードマップ Phase 1 と並行して実施できる。
+</div>
+
+<!-- ===== 13 ===== -->
+<h2 id="s13">13. 上場企業固有の統制論点</h2>
+
+<h3>13.1 統制部門への説明ロジック</h3>
+<div class="card">
+<p><strong>論点1：新規ベンダー審査は不要である</strong><br>
+JCB は「Microsoft 365 の製品条項やデータ保護規約を参照することができ、スムーズにリスクアセスメントを終わらせることができた」と述べている<span class="cite">[4]</span>。CDW は「情報セキュリティチームが既に審査した Microsoft 365 環境内に留まることができる。これが Copilot 選択の重要な理由」と明言している<span class="cite">[9]</span>。<strong>貴社は M365 を全社導入済みであり、この論法がそのまま使える。</strong></p>
+</div>
+<div class="card">
+<p><strong>論点2：アクセス権を超えた参照はしないが、裏を返せばアクセス権の甘さがそのまま出る</strong><br>
+日本製鉄は「既存の権限設定でそのまま社内データにアクセスでき、新たな権限設計は不要だった」と述べている（第1巻）。これは<strong>権限設計が正しい前提での利点</strong>であり、過剰共有があればそのまま露出する。決算・人事・法務のデータは特にこの影響が大きい。</p>
+</div>
+<div class="card">
+<p><strong>論点3：AI利用の痕跡を残せる</strong><br>
+Excel の <strong>Show Changes ペインで変更がCopilotによるものとして帰属表示される</strong><span class="cite">[23]</span>。監査調書・決算資料でのAI利用を「記録に残せる」ことは、内部統制上の説明材料になる。<span class="b b-5">要確認</span> 提供状況は実機確認が必要。</p>
+</div>
+
+<h3>13.2 管理部門で守るべき運用ルール（当方提案）<span class="b b-4">当方試算</span></h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">#</th><th style="width:200px">ルール</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>未公表の決算数値・インサイダー情報を入力しない</strong></td><td>金商法上のインサイダー情報。貴社の既存ガイドラインの入力禁止情報に該当し得る。決算期前に文書で再周知する</td></tr>
+<tr><td>2</td><td><strong>個人が特定される人事データは原則として実名を除いて扱う</strong></td><td>個人情報保護法の安全管理措置。サーベイ分析・面談記録・内部通報記録が該当</td></tr>
+<tr><td>3</td><td><strong>AIの出力を証跡・根拠としない</strong></td><td>要約の過程で情報が変形する。監査調書・開示書類では必ず原資料に当たる</td></tr>
+<tr><td>4</td><td><strong>判断・評価・結論は人が書く</strong></td><td>会計処理の決定、統制の有効性評価、開示文言の確定、法的助言はいずれも職業的専門家の判断</td></tr>
+<tr><td>5</td><td><strong>プロンプトに機密の固定値を埋め込まない</strong></td><td>配布用プロンプトは「対象案件：〔利用者が入力〕」の形にする（第1巻の2クリックプロンプト運用と同じ）</td></tr>
+<tr><td>6</td><td><strong>決算期・監査期は事前に「使ってよい範囲」を1枚で配る</strong></td><td>忙しい時期に判断を求めない。可否を事前に決めておく</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>13.3 管理部門向け「使ってよい範囲」1枚（ひな形）</h3>
+<div class="pb"><button class="cp">コピー</button>【管理部門向け】決算・監査期のCopilot利用ルール
+
+■ 使ってよいこと
+・公表済み資料の要約、比較、構成案づくり
+・手元Excelの整形、集計、グラフ化、傾向の確認
+・社内向け説明資料・依頼文・議事録の下書き
+・規程やマニュアルの改訂案づくり（最終判断は担当者）
+・監査法人からの質問状の分解と、必要資料の洗い出し
+
+■ 入力してはいけないもの
+・未公表の決算数値、業績予想、重要事実（インサイダー情報）
+・個人が特定される人事情報（氏名・評価・処遇・通報内容）
+・監査法人・顧問弁護士とのやり取りのうち、機微に触れるもの
+
+■ 必ず守ること
+1. Copilotが出した数値は、必ず元資料と突き合わせる
+2. 判断・評価・結論の文章は、自分の言葉で書く
+3. 開示書類・監査調書では、Copilotを使った箇所を記録に残す
+
+判断に迷うときは入力しないでください。<var>〔問い合わせ先〕</var></div>
+
+<!-- ===== 14 ===== -->
+<h2 id="s14">14. 限界・未確認事項</h2>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:46px">#</th><th style="width:230px">事項</th><th>状況</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>決算・開示業務の企業名入り事例が存在しない</strong></td><td>有価証券報告書・決算短信・招集通知の作成にMicrosoft 365 Copilotを使った公式事例は<strong>本調査では確認できなかった</strong>。第3章は公式の文書作成シナリオを開示業務に当てはめた当方の設計であり、事例の裏付けはない</td></tr>
+<tr><td>2</td><td>日本企業の経理部門に特化した事例がない</td><td>管理部門の数値で確認できたのは、東芝（サーベイ分析）、クレスコ（面接報告書・契約書レビュー）、JCB（用途別内訳）、Dow（請求書突合）。<strong>純粋な経理・決算業務の定量事例は見つからなかった</strong></td></tr>
+<tr><td>3</td><td><strong>Excel Skills・財務データコネクタの提供状況</strong></td><td>2026年6月発表<span class="cite">[23]</span>。パートナー製スキルは2026年第3四半期予定と記載。<strong>貴社テナントで現時点で何が使えるかは実機確認が必要</strong>。またサードパーティのデータコネクタは別途ライセンスが必要な場合があると明記されている</td></tr>
+<tr><td>4</td><td>Analystの制約</td><td>データ量の上限・精度に関する注記は公式サポート記事に明記されていない<span class="cite">[24]</span>。管理者がエージェント機能を有効にしていない場合は利用不可</td></tr>
+<tr><td>5</td><td>Show Changes による帰属表示の範囲</td><td>Excelでの記載を確認<span class="cite">[23]</span>。Word・PowerPointで同等の機能があるかは未確認</td></tr>
+<tr><td>6</td><td>キリングループの利用者数の内訳</td><td>「約6か月で6,000名超」「国内従業員15,000名超」と記載があるが、6,000名がキリンホールディングス単体か、グループ全体かは明確でない<span class="cite">[8]</span></td></tr>
+<tr><td>7</td><td>Dowの効果の帰属</td><td>「初年度に数百万ドルの節約を見込む」のうち、Microsoft 365 Copilot による部分と Copilot Studio の自律エージェントによる部分の切り分けは公開されていない<span class="cite">[10]</span></td></tr>
+<tr><td>8</td><td>各社の数値の算定根拠</td><td>第1巻と同様、いずれも自己申告であり母集団・期間・算定式は非公開。<strong>他社の数値を貴社に外挿しないこと</strong></td></tr>
+<tr><td>9</td><td>公式PDF資料の内容</td><td>日本マイクロソフトの「職種別 活用ケース シナリオガイド」等のPDFは本文抽出ができず、内容を本書に反映していない</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">この第2巻で最も注意していただきたいこと</div>
+<strong>「決算業務が効率化した事例」を求められている一方で、Microsoft 365 Copilot 単体でそれを実現した公開事例は存在しない</strong>、というのが調査の率直な結論である。存在しないものを「ありそうな形」で提示することはしていない。<br>
+代わりに提示したのは、①<strong>公式シナリオで M365 Copilot のみで成立すると明記されているもの</strong>（法務・人事・ガイダンス文書更新など）と、②<strong>管理部門で実際に数値が出ている事例</strong>（東芝のサーベイ分析、クレスコの面接報告書と契約書レビュー）である。<strong>ここから着手するのが、約束を守れる範囲での最善である。</strong>
+</div>
+
+<!-- ===== 15 ===== -->
+<h2 id="s15">15. 出典一覧</h2>
+<p class="small">2026年7月24日時点でアクセス確認済み。<strong>[1]〜[14]</strong>＝Microsoft公式顧客事例、<strong>[20]〜[28]</strong>＝Microsoft公式ドキュメント・シナリオライブラリ。</p>
+
+<h4>Microsoft 公式 顧客事例</h4>
+<ol style="font-size:13px;line-height:1.9">
+<li>OBC｜<a href="https://www.microsoft.com/ja-jp/customers/story/26323-obc-microsoft-365-copilot" target="_blank" rel="noopener">Microsoft 365 Copilot の全社展開と Copilot Studio による内製開発</a></li>
+<li>日本郵船｜<a href="https://www.microsoft.com/ja-jp/customers/story/26275-nippon-yusen-kabushiki-kaisha-azure" target="_blank" rel="noopener">Microsoft Unified を活用して短期間での Microsoft 365 Copilot 全社導入を実現</a></li>
+<li>クレスコ｜<a href="https://www.microsoft.com/ja-jp/customers/story/25488-cresco-azure-openai" target="_blank" rel="noopener">Microsoft 365 Copilot 導入で生まれた時間をお客様と自社の変革へ投資</a></li>
+<li>JCB｜<a href="https://www.microsoft.com/ja-jp/customers/story/23634-jcb-co-ltd-microsoft-365-copilot" target="_blank" rel="noopener">業務変革に取り組む JCB。Microsoft 365 Copilot の利用率を高め、業務効率化、生産性を大幅に向上</a></li>
+<li>千代田区｜<a href="https://www.microsoft.com/ja-jp/customers/story/24695-chiyoda-city-microsoft-365-copilot" target="_blank" rel="noopener">職員の「考える時間」を生み出すために Microsoft 365 Copilot を採用</a></li>
+<li>SBテクノロジー｜<a href="https://www.microsoft.com/ja-jp/customers/story/24231-sb-technology-corp-github-copilot" target="_blank" rel="noopener">Microsoft 365 Copilot を全社導入し「人材を軸とする成長ループ」を実現</a></li>
+<li>東芝｜<a href="https://www.microsoft.com/en/customers/story/23123-toshiba-corporation-microsoft-viva-insights" target="_blank" rel="noopener">"Toshiba Revitalization Plan": Microsoft 365 Copilot deployed to 10,000 Employees</a></li>
+<li>キリンホールディングス｜<a href="https://www.microsoft.com/ja-jp/customers/story/26435-kirin-holdings-company-microsoft-365-copilot" target="_blank" rel="noopener">AI を組み込んだ業務プロセス変革を目指すキリングループ</a></li>
+<li>CDW｜<a href="https://www.microsoft.com/en/customers/story/19101-cdw-corporation-microsoft-365" target="_blank" rel="noopener">CDW rolls out Microsoft 365 Copilot to 10,000 employees, reporting 85% productivity gains</a></li>
+<li>Dow｜<a href="https://www.microsoft.com/en/customers/story/19829-dow-microsoft-365-copilot" target="_blank" rel="noopener">Dow reimagines productivity and supply chain efficiency with Microsoft 365 Copilot</a></li>
+<li>Megacable｜<a href="https://www.microsoft.com/en/customers/story/26638-megacable-microsoft-365-copilot" target="_blank" rel="noopener">Megacable boosts productivity for 11,000 employees with Microsoft 365 Copilot</a></li>
+<li>三井物産｜<a href="https://www.microsoft.com/ja-jp/customers/story/26115-mitsui-and-co-microsoft-365-copilot" target="_blank" rel="noopener">Microsoft 365 Copilot を導入し生成 AI 活用の基礎力を養う三井物産</a></li>
+<li>学情｜<a href="https://www.microsoft.com/ja-jp/biz/smb/cases-gakujo" target="_blank" rel="noopener">Microsoft 365 Copilot の早期の導入と圧倒的な活用率で切り拓く生成 AI プロジェクト</a></li>
+<li>ユーザーサイド｜<a href="https://www.microsoft.com/ja-jp/area/biz/smb/cases-userside" target="_blank" rel="noopener">Microsoft 365 Copilot のなかった頃には戻れない</a></li>
+</ol>
+
+<h4>Microsoft 公式ドキュメント・シナリオライブラリ</h4>
+<ol start="20" style="font-size:13px;line-height:1.9">
+<li><a href="https://adoption.microsoft.com/en-us/copilot-scenario-library/finance/reconcile-financial-data-to-accelerate-period-closing/" target="_blank" rel="noopener">Finance scenario: Reconcile financial data to accelerate period closing</a>（<strong>Copilot for Finance プレビュー等が必要＝本書の対象外</strong>）</li>
+<li><a href="https://adoption.microsoft.com/en-us/copilot-scenario-library/finance/financial-insights-and-risk-management/" target="_blank" rel="noopener">Finance scenario: Financial insights and risk management</a>（<strong>同上</strong>）</li>
+<li><a href="https://adoption.microsoft.com/en-us/scenario-library/finance/" target="_blank" rel="noopener">Using Copilot in Finance（Copilot Scenario Library）</a></li>
+<li><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2026/06/25/copilot-in-excel-built-for-the-era-of-frontier-finance/" target="_blank" rel="noopener">Copilot in Excel: Built for the era of Frontier Finance（Microsoft 365 Blog、2026年6月25日）</a></li>
+<li><a href="https://support.microsoft.com/en-us/topic/get-started-with-analyst-in-microsoft-365-copilot-ff505b9c-a06c-4be9-b855-69d89b1d25d2" target="_blank" rel="noopener">Get started with Analyst in Microsoft 365 Copilot（Microsoft Support）</a></li>
+<li><a href="https://adoption.microsoft.com/en-us/copilot-scenario-library/legal/licensing-agreement-negotiation/" target="_blank" rel="noopener">Legal scenario: Licensing agreement negotiation</a></li>
+<li><a href="https://adoption.microsoft.com/en-us/copilot-scenario-library/legal/quicker-contract-review-copilot-for-microsoft-365/" target="_blank" rel="noopener">Legal scenario: Quicker contract review（Microsoft 365 Copilot）</a></li>
+<li><a href="https://adoption.microsoft.com/en-us/scenario-library/legal/" target="_blank" rel="noopener">Using Copilot in Legal（Copilot Scenario Library）</a></li>
+<li><a href="https://adoption.microsoft.com/ja-jp/scenario-library/human-resources/" target="_blank" rel="noopener">人事における Copilot の使用（Copilot シナリオ ライブラリ）</a></li>
+</ol>
+
+<div class="hr"></div>
+<p class="small" style="text-align:center;color:var(--sub)">
+Microsoft 365 Copilot 導入事例調査 第2巻｜上場企業必須業務・中堅規模事例編<br>
+調査日 2026年7月24日／対象製品を Microsoft 365 Copilot に限定<br>
+第1巻「導入事例調査と具体化提案」と併せてご覧ください。
+</p>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var targets = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  function onScroll(){
+    var y = window.scrollY + 140, cur = null;
+    for (var i=0;i<targets.length;i++){ if (targets[i].offsetTop <= y) cur = targets[i]; }
+    links.forEach(function(a){ a.classList.toggle('active', cur && a.getAttribute('href') === '#'+cur.id); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('load', onScroll);
+  onScroll();
+})();
+document.querySelectorAll('.pb .cp').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var box = btn.parentNode.cloneNode(true);
+    var b = box.querySelector('.cp'); if(b) b.remove();
+    navigator.clipboard.writeText(box.innerText.trim()).then(function(){
+      var t = btn.textContent; btn.textContent = 'コピー済';
+      setTimeout(function(){ btn.textContent = t; }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>

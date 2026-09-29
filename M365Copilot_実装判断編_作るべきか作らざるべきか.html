@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M365 Copilot 実装判断編 — 作るべきか、作らざるべきか</title>
+<style>
+:root{
+  --slate:#1b2a33; --slate2:#274554; --accent:#2e8b6f; --accent2:#c17a1e;
+  --ink:#1a2028; --sub:#59636e; --line:#dde3e6; --bg:#f4f7f6; --card:#fff;
+  --ok:#0e7c5a; --warn:#b46a00; --ng:#b3261e;
+  --t0:#8a94a0; --t1:#3a86c9; --t2:#2e8b6f; --t3:#7a5bb0; --t4:#c05a2a; --auto:#b0902a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Yu Gothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.85;font-size:15px;}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{display:flex;min-height:100vh}
+.side{width:300px;flex:none;background:var(--slate);color:#c3d0d6;position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 0 60px}
+.side h1{font-size:14px;margin:0 20px 4px;color:#fff;line-height:1.5;font-weight:700}
+.side .meta{font-size:11px;color:#8ba0a9;margin:0 20px 18px;line-height:1.7}
+.side nav a{display:block;padding:6px 20px;font-size:12.5px;color:#aec1c8;border-left:3px solid transparent}
+.side nav a:hover{background:rgba(255,255,255,.06);color:#fff;text-decoration:none}
+.side nav a.sub{padding-left:34px;font-size:12px;color:#8ea3ab}
+.side nav a.active{background:rgba(46,139,111,.3);border-left-color:var(--accent);color:#fff;font-weight:700}
+.side .grp{font-size:10.5px;letter-spacing:.12em;color:#6d868f;margin:16px 20px 5px;font-weight:700}
+main{flex:1;min-width:0;padding:34px 46px 120px;max-width:1180px}
+h2{font-size:23px;margin:54px 0 14px;padding:0 0 10px;border-bottom:3px solid var(--slate);color:var(--slate)}
+h2:first-of-type{margin-top:6px}
+h3{font-size:17.5px;margin:32px 0 10px;padding-left:11px;border-left:5px solid var(--accent);color:var(--slate2)}
+h4{font-size:15px;margin:20px 0 8px;color:var(--slate2)}
+p{margin:9px 0}ul,ol{margin:9px 0;padding-left:1.5em}li{margin:5px 0}
+.hero{background:linear-gradient(135deg,var(--slate) 0%,var(--slate2) 60%,#2f6a58 100%);color:#fff;border-radius:12px;padding:30px 34px;margin-bottom:8px}
+.hero h1{font-size:25px;margin:0 0 10px;line-height:1.45}
+.hero p{color:#cbdcd6;margin:6px 0;font-size:13.5px}
+.hero .tags{margin-top:14px}
+.hero .tags span{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  border-radius:20px;padding:3px 12px;font-size:11.5px;margin:3px 6px 3px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 3px rgba(27,42,51,.05)}
+.callout{border-left:5px solid var(--accent);background:#e9f4f0;border-radius:0 8px 8px 0;padding:14px 18px;margin:14px 0}
+.callout.warn{border-left-color:var(--warn);background:#fdf5e8}
+.callout.ng{border-left-color:var(--ng);background:#fdeeed}
+.callout.ok{border-left-color:var(--ok);background:#eaf6f1}
+.callout .t{font-weight:700;margin-bottom:4px;font-size:14px}
+.quote-block{border-left:4px solid var(--accent2);background:#fdf8ee;padding:12px 18px;margin:14px 0;font-size:13.5px;color:#5a4517;font-style:italic}
+.kpi-row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.kpi{flex:1 1 170px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:14px 16px}
+.kpi .n{font-size:20px;font-weight:800;color:var(--slate);line-height:1.25}
+.kpi .l{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.6}
+.b{display:inline-block;font-size:10.5px;padding:1px 8px;border-radius:11px;font-weight:700;vertical-align:middle;margin:0 3px;white-space:nowrap;line-height:1.7}
+.b-1{background:#e0f0eb;color:#0b5c47;border:1px solid #b6ddd0}
+.b-4{background:#fdf3e3;color:#8a5100;border:1px solid #f2ddba}
+.b-5{background:#fdeeed;color:#9c1f18;border:1px solid #f5cdca}
+/* tier badges */
+.t{display:inline-block;font-size:10.5px;padding:1px 8px;border-radius:5px;font-weight:700;color:#fff;white-space:nowrap;line-height:1.7}
+.tt0{background:var(--t0)}.tt1{background:var(--t1)}.tt2{background:var(--t2)}.tt3{background:var(--t3)}.tt4{background:var(--t4)}.tta{background:var(--auto)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--slate);color:#fff;font-weight:700;font-size:12.5px}
+tbody tr:nth-child(even){background:#fafcfb}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+table.compact th,table.compact td{padding:6px 8px;font-size:12.2px}
+.pb{position:relative;background:#12232b;color:#dbe8e3;border-radius:8px;padding:14px 46px 14px 16px;margin:10px 0;font-family:"Consolas","Yu Gothic",monospace;font-size:12.5px;white-space:pre-wrap;line-height:1.75}
+.pb .cp{position:absolute;top:8px;right:8px;background:var(--accent);color:#fff;border:0;border-radius:5px;padding:3px 9px;font-size:11px;cursor:pointer}
+.pb .cp:hover{background:#37a888}
+.pb var{color:#ffd98a;font-style:normal}
+.cite{font-size:10.5px;vertical-align:super;color:var(--accent);font-weight:700}
+.small{font-size:12.2px;color:var(--sub)}
+.hr{height:1px;background:var(--line);margin:26px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.svgwrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:14px 0}
+@media(max-width:860px){
+  .wrap{flex-direction:column}.side{position:static;width:100%;height:auto}
+  main{padding:20px 16px 60px}
+}
+@media print{.side{display:none}main{padding:0;max-width:100%}.card,table,.svgwrap{break-inside:avoid}h2{break-after:avoid}.pb .cp{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="side">
+  <h1>M365 Copilot 実装判断編<br><span style="font-weight:400;font-size:11.5px;color:#8ba0a9">作るべきか、作らざるべきか（導入事例調査 第3巻）</span></h1>
+  <div class="meta">調査日：2026年7月24日<br>対象：<strong style="color:#fff">E3＋M365 Copilot有償の範囲</strong>で<br>作れるすべて（Copilot Studio／Power Platform含む）<br>読者：Copilot Studio／PP実装担当</div>
+  <nav id="toc">
+    <div class="grp">PURPOSE</div>
+    <a href="#s0">0. 要旨</a>
+    <a href="#s1">1. スコープと課金の地図</a>
+    <a href="#sV">2. 企業価値向上という上位目的</a>
+    <a href="#sV-1" class="sub">2.1 投資回収の論理</a>
+    <a href="#sV-2" class="sub">2.2 勝てる土俵はどこか</a>
+    <a href="#sV-3" class="sub">2.3 実装者の役割</a>
+    <div class="grp">PRINCIPLE</div>
+    <a href="#s2">3. 誠実な判断の5原則</a>
+    <a href="#s3">4. 5段の判断ラダー</a>
+    <a href="#s3-1" class="sub">4.1 判定フローチャート</a>
+    <a href="#s3-2" class="sub">4.2 各段の定義</a>
+    <div class="grp">JUDGE</div>
+    <a href="#s4">5. ユースケースの再採点</a>
+    <a href="#s4-1" class="sub">5.1 管理部門38の再採点</a>
+    <a href="#s4-2" class="sub">5.2 現場・保守の再採点</a>
+    <a href="#s5">6. 作ってはいけないもの</a>
+    <div class="grp">BUILD</div>
+    <a href="#s6">7. 本当に作るべきものの設計</a>
+    <a href="#s6-1" class="sub">7.1 宣言型（Agent Builder）</a>
+    <a href="#s6-2" class="sub">7.2 Copilot Studio＋フロー</a>
+    <a href="#s6-3" class="sub">7.3「できない」と分かる価値</a>
+    <a href="#s7">8. エージェントにしない自動化</a>
+    <a href="#s8">9. E3＋Copilot 課金マップ</a>
+    <a href="#s9">10. ガバナンス</a>
+    <div class="grp">APPENDIX</div>
+    <a href="#s10">11. 限界・未確認</a>
+    <a href="#s11">12. 出典</a>
+  </nav>
+</aside>
+
+<main>
+<div class="hero">
+  <h1>Microsoft 365 Copilot 実装判断編<br>作るべきか、作らざるべきか</h1>
+  <p>Copilot Studio／Power Platform での作成を含め、<strong>E3＋Microsoft 365 Copilot 有償ライセンスの範囲で作れるものすべて</strong>を対象に、<br>「カスタムエージェントにすべきか、素のCopilotで足りるか、自動化にすべきか、そもそも作らないか」を誠実に切り分ける。</p>
+  <div class="tags">
+    <span>判定ラダー 5段</span><span>UC再採点 80件</span><span>アンチパターン 8</span>
+    <span>作り込み設計 6体</span><span>課金マップ</span><span>公式出典 8件</span>
+  </div>
+</div>
+
+<!-- ===== 0 ===== -->
+<h2 id="s0">0. 要旨</h2>
+
+<div class="callout ok">
+<div class="t">本書の立脚点</div>
+ご指摘のとおり、<strong>「素のCopilotで済むものを、わざわざカスタムエージェントにして自分の存在意義を作る」</strong>のは避けるべきである。そして、その戒めは当方の意見ではなく <strong>Microsoft 自身の公式ガイダンス</strong>に書かれている。本書はこの公式の原則を軸に、実装レイヤーの選び方を体系化する。
+</div>
+
+<div class="quote-block">
+「より高機能なオーケストレーターは、品質とコストを同時に引き上げる。<strong>オーケストレーションの高度さはタスクに見合わせよ。単純な照会（lookup）エージェントに多段の生成的プランニングは不要であり、それに課金することは、成果を上げずにコストを膨らませるだけである。</strong>」
+<span style="display:block;font-style:normal;font-size:11.5px;color:var(--sub);margin-top:6px">— Microsoft Learn「Choice of agent host」2026年6月<span class="cite">[3]</span>（原文の翻訳）</span>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="n">含まれる</div><div class="l">Agent Builder も Copilot Studio も、<strong>M365 Copilot有償ライセンスに含まれる</strong>（認証ユーザー）<span class="cite">[1][2]</span></div></div>
+  <div class="kpi"><div class="n">毎ターン課金</div><div class="l">常時読み込みの指示・知識は、<strong>関係なくても毎回のやり取りで課金される</strong><span class="cite">[3]</span></div></div>
+  <div class="kpi"><div class="n">決定論=無料</div><div class="l">決定論的な処理はモデル推論が不要＝<strong>コードや標準フローに寄せればトークン課金ゼロ</strong><span class="cite">[3]</span></div></div>
+  <div class="kpi"><div class="n">作る＝負債</div><div class="l">エージェントは作った瞬間から保守・棚卸し・統制の対象になる。<strong>作らない判断も実装判断</strong></div></div>
+</div>
+
+<h3>要旨6点</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:26px">#</th><th style="width:210px">言えること</th><th>根拠・含意</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>「作る／作らない」は5段の選択である</strong></td><td>Tier 0 作らない ／ Tier 1 素のM365 Copilot ／ Tier 2 Agent Builder宣言型 ／ Tier 3 Copilot Studio ／ Tier 4 Copilot Studio＋フロー。加えて別軸で「会話でなくトリガー起動＝Power Automate単体（エージェントにしない）」。<strong>正しい実装とは、要件を満たす最も軽い段を選ぶこと</strong></td></tr>
+<tr><td>2</td><td><strong>公式の判断因子は4つだけ</strong></td><td>Microsoft公式は「①誰が使うか ②どこまで広く共有するか ③何をさせるか ④きめ細かいALMが要るか」で選べとする<span class="cite">[1]</span>。<strong>この4つに「Yes」が少ないほど、軽い段でよい</strong></td></tr>
+<tr><td>3</td><td><strong>Q&Aで済むならAgent Builder、それ以外がCopilot Studio</strong></td><td>公式は Agent Builder＝<strong>「組織ナレッジによる軽量なQ&Aエージェント」</strong>、Copilot Studio＝<strong>「多段ワークフロー・業務システム統合・エンタープライズ統制を要するもの」</strong>と明確に線引きしている<span class="cite">[1]</span>。<strong>ご自身の職域（Studio／PP）は後者に集中させるのが誠実</strong></td></tr>
+<tr><td>4</td><td><strong>会話にしなくてよいものはエージェントにしない</strong></td><td>スケジュール実行・イベント起動・承認待ちは<strong>会話ではない</strong>。これらはPower Automate（E3の標準コネクタ範囲でゼロ追加費用）で組むべきで、エージェントの皮をかぶせるのは過剰<span class="cite">[7]</span></td></tr>
+<tr><td>5</td><td><strong>作り込みの誠実さ＝コスト設計そのもの</strong></td><td>公式のコスト最適化2原則＝<strong>「決定論的な処理にモデル推論を払うな」「めったに使わない指示に常時トークンを払うな」</strong><span class="cite">[3]</span>。この2つを守る設計は、そのまま「過剰に作り込まない」誠実さになる</td></tr>
+<tr><td>6</td><td><strong>E3＋Copilotの範囲で、大半は追加費用ゼロで作れる</strong></td><td>宣言型エージェントの利用、SharePointリスト受け、標準コネクタのフロー、Approvalsは<strong>E3＋Copilotの範囲で追加費用ゼロ</strong>。追加費用が発生する境界（Power AppsからのDataverse＝全員Premium、自律アクション、premiumコネクタ）を第9章に地図化した</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout">
+<div class="t">本書の位置づけ</div>
+第1巻（現場・保守）・第2巻（上場企業必須業務）で挙げた<strong>合計80のユースケース</strong>を、本書で<strong>5段のラダーに再採点</strong>する（第5章）。そこには「これはエージェントにしない」という判定が多数含まれる。<strong>それこそが本書の中心的な価値</strong>であり、ご自身が関係部門に対して「これはエージェント化しなくてよい理由」を提示するための材料になる。
+</div>
+
+<!-- ===== 1 ===== -->
+<h2 id="s1">1. スコープと課金の地図</h2>
+
+<h3>1.1 対象レイヤー（すべて対象）</h3>
+<p>前巻までは「Microsoft 365 Copilot 単体」に絞ったが、本書は<strong>E3＋M365 Copilot 有償ライセンスで到達できるすべてのレイヤー</strong>を対象とする。ご自身の職域である Copilot Studio／Power Platform を含む。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:130px">レイヤー</th><th style="width:120px">作成ツール</th><th style="width:150px">E3＋Copilotでの費用</th><th>本書での位置づけ</th></tr></thead>
+<tbody>
+<tr><td><span class="t tt1">Tier 1</span> 素のCopilot</td><td>—（プロンプト／2クリックリンク）</td><td>ライセンス内・追加ゼロ</td><td>まずここで足りるかを問う</td></tr>
+<tr><td><span class="t tt2">Tier 2</span> 宣言型エージェント</td><td>Agent Builder（M365 Copilotアプリ内）</td><td><strong>M365 Copilotライセンスに含まれる</strong><span class="cite">[1]</span></td><td>安定ナレッジのQ&Aはここ</td></tr>
+<tr><td><span class="t tt3">Tier 3</span> Copilot Studio</td><td>Copilot Studio（フル）</td><td>M365 Copilotライセンスに含まれる（利用面）。生成的オーケストレーション等の消費はCredits<span class="cite">[3]</span></td><td>多段・広域・決定論制御</td></tr>
+<tr><td><span class="t tt4">Tier 4</span> Studio＋フロー</td><td>Copilot Studio＋Power Automate／エージェントフロー</td><td>標準コネクタ＝E3内。エージェントフロー＝13クレジット/100アクション（利用者がCopilot保有なら会話面はゼロレート）<span class="cite">[6]</span> <span class="b b-5">要確認</span></td><td>書き戻し・起票・通知・フォーム入力</td></tr>
+<tr><td><span class="t tta">自動化</span> Power Automate単体</td><td>Power Automate（会話でなくトリガー）</td><td>標準コネクタ・3フロー種はE3シード権で追加ゼロ<span class="cite">[7]</span></td><td>会話にしなくてよいものはこちら</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>1.2 課金が「発生しない／発生する」の分かれ目（要旨）</h3>
+<p class="small">詳細は第9章。まず結論だけ。<span class="b b-1">一次情報</span>を基に、当方の実務整理を加えた <span class="b b-4">当方整理</span>。</p>
+<div class="two">
+<div class="card">
+<h4 style="color:var(--ok)">追加費用が発生しない（E3＋Copilot内）</h4>
+<ul style="margin:6px 0">
+<li>Agent Builder／Copilot Studio でのエージェント<strong>作成</strong>（M365 Copilotライセンスに含まれる）<span class="cite">[1]</span></li>
+<li>M365 Copilot保有者による、M365/Teams/SharePoint面での宣言型エージェント<strong>利用</strong>（Work IQグラウンディング込み）<span class="cite">[3]</span></li>
+<li><strong>SharePointリスト</strong>を受け皿にした標準コネクタのフロー</li>
+<li><strong>Approvals</strong>（標準コネクタ・E3で無償）</li>
+<li>Power Automate の自動／スケジュール／インスタント3フロー（E3シード権・標準コネクタ範囲）<span class="cite">[7]</span></li>
+</ul>
+</div>
+<div class="card">
+<h4 style="color:var(--ng)">追加費用が発生する（境界を越える）</h4>
+<ul style="margin:6px 0">
+<li><strong>Power Apps画面からのDataverse</strong>利用＝アプリ全利用者に Power Apps Premium（約¥2,998/月）＝<strong>最大の分岐</strong></li>
+<li><strong>premiumコネクタ</strong>（Dataverse、HTTP、カスタムコネクタ 等）を使うフロー</li>
+<li><strong>自律アクション</strong>（トリガーからの自動実行）はCopilot保有者でもクレジット消費</li>
+<li>生成的オーケストレーションの多段推論（Copilot Credits消費）<span class="cite">[3]</span></li>
+<li>ライセンス未保有者による社内データ接地エージェントの利用</li>
+</ul>
+</div>
+</div>
+<div class="callout warn">
+<div class="t">実装者としての含意</div>
+<strong>「Dataverseを使うか」「自律起動にするか」「premiumコネクタを使うか」の3点が、ゼロ円と有償を分ける主要スイッチ</strong>である。要件がこの3点を必要としないなら、<strong>SharePointリスト＋標準コネクタ＋会話起動</strong>で組むのが、費用ゼロかつ誠実な既定解になる。<span class="b b-5">要確認</span> エージェントフロー内Dataverseの容量・課金の細部、および貴社テナントでのクレジット単価は実機・契約で確認のこと。
+</div>
+
+<!-- ===== 2 (NEW) 企業価値向上という上位目的 ===== -->
+<h2 id="sV">2. 企業価値向上という上位目的</h2>
+
+<div class="callout ok">
+<div class="t">本書全体の上位目的</div>
+実装レイヤーの選択（第3章以降）は手段にすぎない。上位にあるのは<strong>「AIが企業価値向上に貢献できる体制」をつくること</strong>である。効率化はその一断面でしかない。そして本章は、<strong>「なぜ、あえて最強ではないツールで、それを成立させられるのか」</strong>を正面から扱う。ここが曖昧なままエージェントを作り始めると、必ず「存在証明のための作り込み」に堕ちる。
+</div>
+
+<h3 id="sV-1">2.1 投資回収の論理 ——「使われなければ全額コスト」</h3>
+
+<p>全社員へ E3＋Microsoft 365 Copilot 有償ライセンスを割り当てたことは、<strong>企業にとって明確な投資</strong>である。<span class="b b-4">当方試算</span> 1,000名規模なら年約5,400万円（¥4,497×1,000×12）に上り、いずれ取締役会が「これは何を生んだのか」を問う。</p>
+
+<div class="card">
+<h4>投資回収の非対称性</h4>
+<p><strong>使われた席は投資、使われない席は100%コスト・0%価値</strong>。この非対称性が本件の本質である。ライセンス費は利用率に関係なく発生するが、価値は利用がなければゼロ。<br>
+第1巻で見たとおり、施策を打たなければ有償席の利用は週次20〜30%程度に沈むという業界推計がある一方、施策をやり切った企業は月間80〜96%に達する。<strong>つまり「使われるかどうか」は、投資回収率そのものの分母であり、施策で動かせる。</strong></p>
+</div>
+
+<div class="card">
+<h4>企業価値への経路は「時間」だけではない（上場企業の場合）</h4>
+<p>削減時間だけでROIを説明しようとすると、現場比率の高い企業では必ず苦しくなる（第1巻の結論）。企業価値への貢献は4経路で捉えるべきである。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:130px">経路</th><th style="width:180px">企業価値への効き方</th><th>実装者が寄与できる形</th></tr></thead>
+<tbody>
+<tr><td><strong>①生産性</strong></td><td>間接業務の圧縮 → 利益率</td><td>反復業務のプリセット化・定型処理の完了</td></tr>
+<tr><td><strong>②品質</strong></td><td>報告・成果物の標準化 → 顧客維持・信頼（サービス品質そのもの）</td><td>出力フォーマットの固定、承認済みソースへの接地</td></tr>
+<tr><td><strong>③人材</strong></td><td>技能伝承・新人立ち上がり・離職低下 → 人的資本</td><td>暗黙知を引ける社内ナレッジエージェント</td></tr>
+<tr><td><strong>④ガバナンス</strong></td><td>統制・開示品質 → リスク低減・資本コスト（ディスカウント率）</td><td>統制の中で完結する設計そのもの</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">とりわけ④は重要である。<strong>「統制のためにCopilotを選んだ」という選定理由が、利用が伴って初めて“非財務価値”に転化する。</strong>使われなければ、統制コストだけが残る。</p>
+</div>
+
+<div class="callout warn">
+<div class="t">実装者にとっての含意</div>
+実装者のKPIは<strong>「エージェントを何体作ったか」ではなく「投資が使われ、具体的価値に変換された度合い」</strong>。この一点を外すと、作れば作るほど保守負債が増えるだけの状態に陥る。
+</div>
+
+<h3 id="sV-2">2.2 勝てる土俵はどこか ——「個人なら選ばれないツール」で価値を出す</h3>
+
+<div class="callout ng">
+<div class="t">認めるべき前提（これを直視しないと設計を誤る）</div>
+<strong>個人が自由に選ぶなら、推論やスキルプリセットで勝るツール（Claude 等）が選ばれる。Microsoft 365 Copilot は、個人利用では敢えて選ばれない水準にある。</strong>実装を担う本人ですら、個人のメインは別のAIである——この事実を前提として受け入れる。ここで「Copilotは実は賢い」と取り繕うのは<strong>不誠実であり、かつ技術に厳しい現場に見抜かれて逆効果</strong>になる。
+</div>
+
+<p>ならば、どこで価値を出すのか。答えは<strong>「賢さ」で戦わないこと</strong>である。Copilot（と、その上に実装者が載せるエージェント）の持続的な優位は、知能ではなく<strong>置かれている場所と、触れられるデータ</strong>にある。</p>
+
+<div class="card">
+<h4>Copilotの唯一の持続的優位（＝個人AIが構造的に立ち入れない領域）</h4>
+<ol style="margin:6px 0">
+<li><strong>業務の場に埋め込まれている</strong>：Word・Excel・Teams・Outlook の中で完結し、別タブ・別サービスへ移らない</li>
+<li><strong>統制された社内データに接地できる</strong>：Graph／SharePoint 経由で、図面・案件情報・人事データなど<strong>個人AIには渡せない／渡してはいけないデータ</strong>を、権限を尊重したまま扱える</li>
+<li><strong>会社が正式に許可した唯一の経路である</strong>：持ち出しにならない。これは統制の要請と一致する</li>
+</ol>
+</div>
+
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">土俵</th><th style="width:180px">実態</th><th>実装方針</th></tr></thead>
+<tbody>
+<tr style="background:#f6e7e6"><td><strong>勝てない土俵</strong><br>（ここで戦わない）</td><td>汎用の文章生成、汎用リサーチ、コーディングの発想、難しい推論。<strong>個人AIに明確に劣る</strong></td><td>ここでエージェントを作らない。「難しい思考は人が、各自の得意な道具で」と割り切る。Copilotに賢さを期待させない</td></tr>
+<tr style="background:#e9f4f0"><td><strong>勝てる土俵</strong><br>（ここだけに投資）</td><td>社内文書に接地したQ&A、過去実績・規程・案件の検索、業務の場でのその場処理（会議要約・メール・報告書下書き）、<strong>統制下でしか扱えないデータの処理</strong></td><td>実装者が作るべきものは、すべてこの土俵の上にある。個人AIが原理的に来られない場所だから、Copilotでしか成立しない</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout">
+<div class="t">この節から導かれる、作り込みの絶対条件</div>
+<strong>実装者が作ってよいのは「勝てる土俵」に載るものだけ。</strong>勝てない土俵（汎用の賢さ）のためにエージェントを作れば、個人AIに負け、誰にも使われず、投資は回収されない。<strong>それこそが「存在証明のための作り込み」の正体</strong>である。逆に、勝てる土俵に載るものは、たとえ地味でも企業価値に直結する。派手さと価値は無関係である。
+</div>
+
+<h3 id="sV-3">2.3 実装者の役割 —— ギャップを埋める</h3>
+
+<p>ここまでを一枚にすると、実装者の仕事の定義がはっきりする。埋めるべき<strong>ギャップ</strong>は、<br>
+<strong>「統制のために選ばれた、個人なら選ばれないツール」</strong> と <strong>「投資に見合う、使われて生まれる価値」</strong> の差である。</p>
+
+<div class="card">
+<h4>ギャップの埋め方は3つ（すべて「勝てる土俵」の上で）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:40px">#</th><th style="width:180px">Copilotの弱み</th><th style="width:200px">実装者が供給するもの</th><th>企業価値への直結点</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>とっつきにくさ／白紙プロンプト問題</strong>（何を打てばいいか分からない）</td><td><strong>プリセット</strong>＝2クリックプロンプト、宣言型エージェント。「弱いプリセット」は、実装者がプリセットを供給する余地そのもの</td><td><strong>利用率＝投資回収の分母を直接押し上げる</strong>。最も効く梃子</td></tr>
+<tr><td>2</td><td><strong>汎用データしか持たない</strong>（社内を知らない）</td><td><strong>社内データへの接地</strong>＝Agent Builder／Copilot Studio のグラウンディング。個人AIが触れないデータに、統制を保ったまま繋ぐ</td><td>個人AIに対する<strong>唯一の差別化</strong>。ここでしか出せない価値</td></tr>
+<tr><td>3</td><td><strong>推論が弱い／ばらつく</strong></td><td><strong>決定論的な仕上げ</strong>＝固定トピック・フロー・出力フォーマットで包み、"当てにできる完成物"にする（第3章 原則2）</td><td>品質の安定＝②品質・④ガバナンス。推論に頼らせない設計</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">そして3つとも、<strong>ガバナンスの内側で完結する</strong>。ここで初めて、Copilotを選んだ理由（統制の説明責任）と、投資回収（使われて価値を出す）が両立する。両者は本来トレードオフに見えるが、実装者の仕事がそれを接続する。</p>
+</div>
+
+<div class="callout ok">
+<div class="t">関係者に使える一文（この3巻すべての要約）</div>
+<strong>「Copilotに賢さは期待しない。会社のデータの上で、迷わず、統制されたまま、特定の仕事が終わる——そこにだけ実装を投じる。」</strong><br>
+この一文に照らして、①勝てる土俵か ②使われるか ③具体的価値に変換されるか の3つに「はい」と言えないものは、作らない。実装者の誠実さは、<strong>「作った数」ではなく「この3つを満たすものだけを、最小限の作り込みで実現したか」</strong>で測られる。<strong>作らない判断・素のCopilotで足りるという判断も、同じ価値観の表れ</strong>である。
+</div>
+
+<!-- ===== 2 ===== -->
+<h2 id="s2">3. 誠実な判断の5原則</h2>
+<p class="small">いずれもMicrosoft公式ガイダンスに根拠を持つ。<span class="b b-1">一次情報</span></p>
+
+<div class="card">
+<h4>原則1｜要件を満たす最も軽い段を選ぶ</h4>
+<p>Microsoftは「オーケストレーションの高度さをタスクに見合わせよ。単純な照会エージェントに多段の生成的プランニングは不要で、それに課金するのは成果を上げずコストを膨らませるだけ」と明言する<span class="cite">[3]</span>。<strong>高機能なものを作れることと、作るべきことは別</strong>。実装の巧拙は「どこまで作り込んだか」ではなく「<strong>要件に対して過不足なく、最も軽く実現したか</strong>」で測る。</p>
+</div>
+
+<div class="card">
+<h4>原則2｜決定論的な処理にモデル推論を払わない</h4>
+<p>公式のコスト最適化第一原則。<strong>「決定論的なアクションは、自然言語の指示としてモデルに毎回解釈させるのではなく、スクリプト・アクション・コネクタに束ねよ。コードは一度、安価に、予測可能な出力で実行される。同じ手順を自然言語でやると毎回推論コストがかかり、結果もばらつく」</strong><span class="cite">[3]</span>。<br>
+＝分岐が固定なら生成AIに判断させず、トピックの条件分岐やフローで固める。これは<strong>コスト削減であると同時に、動作の安定＝品質</strong>でもある。</p>
+</div>
+
+<div class="card">
+<h4>原則3｜めったに使わない指示に常時トークンを払わない</h4>
+<p>公式の第二原則。<strong>「事前読み込みしたエージェントレベルの指示は、ユーザーの要求と無関係でも毎ターン課金される。ガイダンスや知識は、タスクが合致したときにオンデマンドで読み込め」</strong><span class="cite">[3]</span>。<br>
+＝巨大な指示文を1体に詰め込むより、<strong>常時必要な核（役割・安全）だけを軽く保ち、専門知識は知識源やツールに逃がす</strong>。「1体に全部入り」は不誠実な作り込みの典型であり、コスト上も不利。</p>
+</div>
+
+<div class="card">
+<h4>原則4｜会話でないものをエージェントにしない</h4>
+<p>スケジュール実行・イベント起動・承認待ちは<strong>会話ではない</strong>。これらに対話エージェントの皮をかぶせると、①不要なオーケストレーション課金 ②100秒の同期制限との衝突 ③デバッグの困難化 を招く。<strong>トリガーで動くものはPower Automateで組む</strong>のが素直（第8章）。エージェントは「人が話しかけて起動するもの」に限る。</p>
+</div>
+
+<div class="card">
+<h4>原則5｜作ったら負債になることを引き受けてから作る</h4>
+<p>エージェントは作った瞬間から、<strong>棚卸し（PPACインベントリ）・DLP・秘密度ラベル・監査・所有者不在時の保守</strong>の対象になる。Microsoft公式もAgent Builder／Copilot Studio双方に統制原則を課している<span class="cite">[1]</span>。<strong>「便利そうだから作る」ではなく「保守し続ける価値があるから作る」</strong>。1人の一時的な便利のために全社公開エージェントを増やすのは、将来の野良エージェント棚卸しコストを自分で作り出す行為である。</p>
+</div>
+
+<div class="callout ok">
+<div class="t">この5原則を一文にすると</div>
+<strong>「その要件は、これより軽い手段では本当に満たせないのか？」を各段で問い、満たせるなら軽い方を選ぶ。</strong>作り込みの誠実さとは、この問いを飛ばさないことに尽きる。
+</div>
+
+<!-- ===== 3 ===== -->
+<h2 id="s3">4. 5段の判断ラダー</h2>
+
+<h3 id="s3-1">4.1 判定フローチャート</h3>
+<p class="small">上から順に問い、<strong>最初に「はい」に達した段で止める</strong>。下の段ほど重く、保守・課金・統制の負担が増える。</p>
+
+<div class="svgwrap">
+<svg viewBox="0 0 900 640" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:720px;height:auto;font-family:'Yu Gothic',sans-serif">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#5a6b73"/>
+    </marker>
+  </defs>
+  <style>
+    .q{fill:#fff;stroke:#274554;stroke-width:1.6}
+    .qt{fill:#1b2a33;font-size:13px;font-weight:700}
+    .qs{fill:#59636e;font-size:11px}
+    .out{rx:8}
+    .outt{fill:#fff;font-size:12.5px;font-weight:700}
+    .lbl{fill:#2e8b6f;font-size:11px;font-weight:700}
+    .lbln{fill:#b3261e;font-size:11px;font-weight:700}
+    .ln{stroke:#5a6b73;stroke-width:1.6;fill:none}
+  </style>
+
+  <!-- Q1 -->
+  <rect class="q" x="300" y="14" width="300" height="52" rx="8"/>
+  <text class="qt" x="450" y="34" text-anchor="middle">Q1. 繰り返し起きる業務か？</text>
+  <text class="qs" x="450" y="52" text-anchor="middle">年に数回・一人の一時的な便利、なら…</text>
+  <!-- Q1 no -> Tier0 -->
+  <path class="ln" d="M600,40 H770 V80" marker-end="url(#ar)"/>
+  <text class="lbln" x="640" y="34">いいえ</text>
+  <rect class="out" x="670" y="82" width="200" height="46" rx="8" fill="#8a94a0"/>
+  <text class="outt" x="770" y="103" text-anchor="middle">Tier 0：作らない</text>
+  <text class="outt" x="770" y="119" text-anchor="middle" style="font-size:10.5px;font-weight:400">その都度、素のCopilotで</text>
+  <path class="ln" d="M450,66 V96" marker-end="url(#ar)"/>
+  <text class="lbl" x="462" y="86">はい</text>
+
+  <!-- Q2 -->
+  <rect class="q" x="300" y="98" width="300" height="52" rx="8"/>
+  <text class="qt" x="450" y="118" text-anchor="middle">Q2. 人が話しかけて起動するか？</text>
+  <text class="qs" x="450" y="136" text-anchor="middle">スケジュール／イベント／承認待ち、なら…</text>
+  <path class="ln" d="M600,124 H770 V164" marker-end="url(#ar)"/>
+  <text class="lbln" x="628" y="118">いいえ</text>
+  <rect class="out" x="670" y="166" width="200" height="46" rx="8" fill="#b0902a"/>
+  <text class="outt" x="770" y="187" text-anchor="middle">自動化：Power Automate</text>
+  <text class="outt" x="770" y="203" text-anchor="middle" style="font-size:10.5px;font-weight:400">エージェントにしない（第8章）</text>
+  <path class="ln" d="M450,150 V180" marker-end="url(#ar)"/>
+  <text class="lbl" x="462" y="170">はい</text>
+
+  <!-- Q3 -->
+  <rect class="q" x="300" y="182" width="300" height="52" rx="8"/>
+  <text class="qt" x="450" y="202" text-anchor="middle">Q3. 安定した社内ナレッジを</text>
+  <text class="qs" x="450" y="220" text-anchor="middle">多人数が繰り返し引くか？ 違うなら…</text>
+  <path class="ln" d="M600,208 H770 V248" marker-end="url(#ar)"/>
+  <text class="lbln" x="628" y="202">いいえ</text>
+  <rect class="out" x="670" y="250" width="200" height="46" rx="8" fill="#3a86c9"/>
+  <text class="outt" x="770" y="271" text-anchor="middle">Tier 1：素のM365 Copilot</text>
+  <text class="outt" x="770" y="287" text-anchor="middle" style="font-size:10.5px;font-weight:400">＋2クリックプロンプト</text>
+  <path class="ln" d="M450,234 V264" marker-end="url(#ar)"/>
+  <text class="lbl" x="462" y="254">はい</text>
+
+  <!-- Q4 -->
+  <rect class="q" x="300" y="266" width="300" height="58" rx="8"/>
+  <text class="qt" x="450" y="286" text-anchor="middle">Q4. 次のどれかが要るか？</text>
+  <text class="qs" x="450" y="303" text-anchor="middle">決定論制御／複数ソース横断／全社・社外公開</text>
+  <text class="qs" x="450" y="317" text-anchor="middle">／書き戻し・起票・通知。どれも不要なら…</text>
+  <path class="ln" d="M600,295 H770 V338" marker-end="url(#ar)"/>
+  <text class="lbln" x="628" y="289">いいえ</text>
+  <rect class="out" x="670" y="340" width="200" height="46" rx="8" fill="#2e8b6f"/>
+  <text class="outt" x="770" y="361" text-anchor="middle">Tier 2：宣言型エージェント</text>
+  <text class="outt" x="770" y="377" text-anchor="middle" style="font-size:10.5px;font-weight:400">Agent Builder・Q&amp;A</text>
+  <path class="ln" d="M450,324 V356" marker-end="url(#ar)"/>
+  <text class="lbl" x="462" y="346">はい</text>
+
+  <!-- Q5 -->
+  <rect class="q" x="300" y="358" width="300" height="58" rx="8"/>
+  <text class="qt" x="450" y="378" text-anchor="middle">Q5. 書き戻し・起票・通知・</text>
+  <text class="qs" x="450" y="395" text-anchor="middle">承認・フォーム入力が要るか？</text>
+  <text class="qs" x="450" y="409" text-anchor="middle">対話と制御だけで足りるなら…</text>
+  <path class="ln" d="M600,387 H770 V430" marker-end="url(#ar)"/>
+  <text class="lbln" x="628" y="381">いいえ</text>
+  <rect class="out" x="670" y="432" width="200" height="46" rx="8" fill="#7a5bb0"/>
+  <text class="outt" x="770" y="453" text-anchor="middle">Tier 3：Copilot Studio</text>
+  <text class="outt" x="770" y="469" text-anchor="middle" style="font-size:10.5px;font-weight:400">多段・広域・決定論</text>
+  <path class="ln" d="M450,416 V452" marker-end="url(#ar)"/>
+  <text class="lbl" x="462" y="440">はい</text>
+
+  <!-- Tier4 -->
+  <rect class="out" x="300" y="454" width="300" height="52" rx="8" fill="#c05a2a"/>
+  <text class="outt" x="450" y="476" text-anchor="middle">Tier 4：Copilot Studio ＋ フロー</text>
+  <text class="outt" x="450" y="494" text-anchor="middle" style="font-size:10.5px;font-weight:400">エージェントフロー／Power Automate 連携</text>
+
+  <!-- footer note -->
+  <text x="20" y="556" style="fill:#59636e;font-size:11.5px">読み方：上から順に問い、最初に「はい」に達した段で止める。下ほど保守・課金・統制の負担が増える。</text>
+  <text x="20" y="578" style="fill:#59636e;font-size:11.5px">「はい」で下に進むのは、その段でなければ要件を満たせないと確信できたときだけ。迷ったら一つ上（軽い方）を選ぶ。</text>
+  <text x="20" y="600" style="fill:#b3261e;font-size:11.5px;font-weight:700">Tier 2〜4 はいずれも E3＋M365 Copilot の範囲で作成可。重い段を選ぶ=偉い、ではない。</text>
+</svg>
+</div>
+
+<h3 id="s3-2">4.2 各段の定義と選択条件</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:120px">段</th><th style="width:220px">これを選ぶ条件</th><th style="width:180px">公式の位置づけ</th><th>典型例</th></tr></thead>
+<tbody>
+<tr><td><span class="t tt0">Tier 0</span><br>作らない</td><td>年数回／一人の便利／価値＜（作成＋保守）コスト</td><td>—</td><td>年1回の規程改訂、特定案件だけの一時的な分析</td></tr>
+<tr><td><span class="t tt1">Tier 1</span><br>素のM365 Copilot</td><td>その場でファイルを持ち込む／安定した共有ナレッジが不要／都度違う入力</td><td>—（プロンプト運用）</td><td>手元Excelの差異説明、会議要約、メール下書き、契約書の一次レビュー</td></tr>
+<tr><td><span class="t tt2">Tier 2</span><br>宣言型（Agent Builder）</td><td><strong>安定した社内ナレッジを多人数が繰り返し引く／回答を承認済みソースに限定したい</strong>が、<strong>Q&Aで足り</strong>、個人〜小チーム向け</td><td>公式：<strong>「組織ナレッジによる軽量なQ&Aエージェント」</strong><span class="cite">[1]</span></td><td>規程FAQ、製品マニュアル照会、オンボーディング窓口</td></tr>
+<tr><td><span class="t tt3">Tier 3</span><br>Copilot Studio</td><td><strong>決定論的な制御</strong>（固定回答・コンプラ文言）／<strong>複数ソース横断</strong>／<strong>全社・社外へ公開</strong>／<strong>ALM（開発・テスト・本番）</strong>が要る</td><td>公式：<strong>「多段ワークフロー・業務システム統合・エンタープライズ統制を要するもの」</strong><span class="cite">[1]</span></td><td>安全上の固定トピックを持つ診断ナビ、部門横断の統制付きエージェント</td></tr>
+<tr><td><span class="t tt4">Tier 4</span><br>Studio＋フロー</td><td>Tier 3に加えて<strong>書き戻し・起票・通知・承認・フォーム入力</strong>が要る</td><td>公式例：サポートチケット起票、IT要求のトリアージと振り分け<span class="cite">[1]</span></td><td>作業報告のフォーム受付→SPリスト登録、未登録質問→Teams通知＋起票</td></tr>
+<tr><td><span class="t tta">自動化</span><br>Power Automate単体</td><td><strong>会話でなくトリガーで動く</strong>（スケジュール／イベント／承認待ち）</td><td>—（Power Platform）</td><td>期限超過の督促ダイジェスト、リスト作成時の通知、承認ルート</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">Tier 2 と Tier 3 の境目が実務で一番迷う</div>
+公式の切り分けは明快である。<strong>「Q&Aで足りるか、それとも多段ワークフロー・システム統合・エンタープライズ統制が要るか」</strong><span class="cite">[1]</span>。<br>
+迷ったときの実務指針：<strong>まず Agent Builder（Tier 2）で作って検証し、①決定論的な固定トピックが要る ②複数ソースを横断する ③全社公開で厳格な統制が要る ④フローを呼ぶ、のいずれかに実際にぶつかってから Copilot Studio へコピーして昇格する</strong>。公式も「Agent Builderで作ったものはCopilot Studioへコピーでき、中核設定と指示は保持される」と明記している<span class="cite">[1]</span>。<strong>最初からStudioで重厚に作るのは、多くの場合フライング</strong>。
+</div>
+
+<!-- ===== 5 ユースケースの再採点 ===== -->
+<h2 id="s4">5. ユースケースの再採点</h2>
+<p>第1巻・第2巻で挙げた合計80のユースケースを、第4章のラダーで採点し直す。<strong>結論を先に言うと、大半は素のCopilot（Tier 1）で足り、エージェント化に値するのはごく一部である。</strong>これを数で示すことが、本章の目的である。</p>
+
+<div class="callout ok">
+<div class="t">再採点の結論（分布）</div>
+<div class="kpi-row" style="margin:10px 0 0">
+  <div class="kpi" style="border-top-color:var(--t1)"><div class="n" style="color:var(--t1)">57件</div><div class="l"><span class="t tt1">Tier 1</span> 素のCopilotで足りる（＝エージェントにしない）</div></div>
+  <div class="kpi" style="border-top-color:var(--t2)"><div class="n" style="color:var(--t2)">11件</div><div class="l"><span class="t tt2">Tier 2</span> 宣言型エージェント（Agent Builder）</div></div>
+  <div class="kpi" style="border-top-color:var(--t3)"><div class="n" style="color:var(--t3)">5件</div><div class="l"><span class="t tt3">Tier 3</span> Copilot Studio（決定論・安全・広域）</div></div>
+  <div class="kpi" style="border-top-color:var(--t4)"><div class="n" style="color:var(--t4)">4件</div><div class="l"><span class="t tt4">Tier 4</span>／<span class="t tta">自動化</span> フロー連携・PA単体</div></div>
+</div>
+<p class="small" style="margin-top:10px"><span class="b b-4">当方整理</span> 概数。<strong>8割弱はエージェントを作らないのが正解。</strong>「勝てる土俵（社内データ接地×反復×その場完了）」に載り、かつ素のCopilotでは繰り返しの手間が残るものだけが、Tier 2以上に昇る。</p>
+</div>
+
+<h3 id="s4-1">5.1 管理部門38の再採点（第2巻）</h3>
+<p class="small">判定は「素のCopilotで足りるか」を最初に問い、足りるなら Tier 1（作らない）。<span class="b b-4">当方整理</span></p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:56px">ID</th><th style="width:190px">ユースケース</th><th style="width:96px">判定</th><th>理由（なぜその段か）</th></tr></thead>
+<tbody>
+<tr><td>F-01</td><td>予実差異の説明文ドラフト</td><td><span class="t tt1">Tier 1</span></td><td>その場でExcelを持ち込む一回性。プリセット化するなら2クリックプロンプトで十分。エージェント不要</td></tr>
+<tr><td>F-02</td><td>月次報告資料の下書き</td><td><span class="t tt1">Tier 1</span></td><td>都度入力が違う。素のWord/PPT Copilot</td></tr>
+<tr><td>F-03</td><td>Excel整形・集計</td><td><span class="t tt1">Tier 1</span></td><td>Copilot in Excelの標準機能。作るものは何もない</td></tr>
+<tr><td>F-04</td><td>会計基準改正の規程改訂案</td><td><span class="t tt0">Tier 0/1</span></td><td>年数回。頻度が低くエージェントの保守が割に合わない。都度プロンプトで</td></tr>
+<tr><td>F-05</td><td>会計文書の要件適合チェック</td><td><span class="t tt1">Tier 1</span></td><td>持ち込み文書の一回性</td></tr>
+<tr><td>F-06</td><td>監査法人照会の分解</td><td><span class="t tt1">Tier 1</span></td><td>質問状を貼るだけ。素のChat</td></tr>
+<tr><td>F-07</td><td>決算依頼文・督促文の作成</td><td><span class="t tt1">Tier 1</span></td><td>文面作成は素のOutlook。<strong>ただし定期督促の自動送信化は<span class="t tta">自動化</span>（第8章）</strong></td></tr>
+<tr style="background:#e9f4f0"><td><strong>F-08</strong></td><td><strong>経理規程・処理基準の問い合わせ対応</strong></td><td><span class="t tt2">Tier 2</span></td><td><strong>安定した規程を多人数が繰り返し引く＝勝てる土俵。承認済みソース限定の宣言型が正当</strong></td></tr>
+<tr><td>D-01</td><td>前期開示との差分整理</td><td><span class="t tt1">Tier 1</span></td><td>公表済み書類を持ち込む一回性（年数回）</td></tr>
+<tr><td>D-02</td><td>記述情報の構成案</td><td><span class="t tt1">Tier 1</span></td><td>都度違う。素のWord</td></tr>
+<tr><td>D-03</td><td>株主総会 想定問答の洗い出し</td><td><span class="t tt1">Tier 1</span></td><td>年1〜2回。頻度が低い</td></tr>
+<tr><td>D-04</td><td>説明会の書き起こし要約</td><td><span class="t tt1">Tier 1</span></td><td>Teams標準の要約</td></tr>
+<tr><td>D-05</td><td>投資家面談メモの整理</td><td><span class="t tt1">Tier 1</span></td><td>素のChat/Word</td></tr>
+<tr><td>D-06</td><td>統合報告書のドラフト</td><td><span class="t tt1">Tier 1</span></td><td>年1回。素のWord</td></tr>
+<tr><td>A-01</td><td>監査調書のドラフト</td><td><span class="t tt1">Tier 1</span></td><td>持ち込みメモから整形。一回性</td></tr>
+<tr><td>A-02</td><td>ヒアリング質問リスト</td><td><span class="t tt1">Tier 1</span></td><td>素のChat</td></tr>
+<tr><td>A-03</td><td>過去指摘事項の傾向分析</td><td><span class="t tt1">Tier 1</span></td><td>Analystにデータを持ち込む。エージェント常設は不要</td></tr>
+<tr><td>A-04</td><td>規程と実務手順の突合</td><td><span class="t tt1">Tier 1</span></td><td>持ち込み文書の一回性</td></tr>
+<tr><td>A-05</td><td>法令改正の要点整理</td><td><span class="t tt1">Tier 1</span></td><td>素のChat。出典確認は人</td></tr>
+<tr><td>A-06</td><td>コンプラ教育の教材作成</td><td><span class="t tt1">Tier 1</span></td><td>素のWord/PPT</td></tr>
+<tr><td>L-01</td><td>契約書の一次セルフレビュー</td><td><span class="t tt1">Tier 1</span></td><td>その場で契約書を持ち込む。2クリックプロンプトで配布すれば足りる（クレスコの実運用もこの形）</td></tr>
+<tr style="background:#e9f4f0"><td><strong>L-02</strong></td><td><strong>自社ひな形との差分抽出</strong></td><td><span class="t tt2">Tier 2</span></td><td><strong>「自社標準ひな形＋チェック観点」という安定ナレッジを全社が繰り返し使う。ひな形を知識源に固定する価値がある</strong></td></tr>
+<tr><td>L-03〜L-06</td><td>条項抽出／スレッド要約／ブリーフ／ライセンス分析</td><td><span class="t tt1">Tier 1</span></td><td>いずれも持ち込みの一回処理。素のCopilot</td></tr>
+<tr><td>H-01</td><td>サーベイ自由記述の分析</td><td><span class="t tt1">Tier 1</span></td><td>Analystに持ち込む定期処理。エージェント化しても中身は同じ（東芝も素の分析）</td></tr>
+<tr><td>H-02</td><td>面接報告書の作成</td><td><span class="t tt1">Tier 1</span></td><td>2クリックプロンプトで配布（クレスコ 30分→5分もこの形）</td></tr>
+<tr><td>H-03〜H-06</td><td>面談傾向／就業規則改訂／求人票／研修台本</td><td><span class="t tt1">Tier 1</span></td><td>都度入力が違う一回処理</td></tr>
+<tr style="background:#e9f4f0"><td><strong>H-07</strong></td><td><strong>人事制度・福利厚生のFAQ</strong></td><td><span class="t tt2">Tier 2</span></td><td><strong>安定した制度情報を全社員が繰り返し引く。東京建物の人事FAQが全社公開に至った実例</strong></td></tr>
+<tr><td>P-01</td><td>請求内容と契約条件の突合</td><td><span class="t tt1">Tier 1</span></td><td>持ち込み突合。<strong>PDF請求書の自動取込まで求めるなら<span class="t tt4">Tier 4</span>（Dowの自律処理相当）</strong></td></tr>
+<tr><td>P-02〜P-05</td><td>提案比較／与信整理／稟議要約／文書作成</td><td><span class="t tt1">Tier 1</span></td><td>素のCopilotの範囲</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout">
+<div class="t">5.1の要点</div>
+<strong>管理部門38のうち、エージェント化に値するのは F-08／L-02／H-07 の3件だけ</strong>（いずれも「安定ナレッジ×多人数×反復」が揃った Tier 2）。残り35は素のCopilotで足りる。F-07の督促とP-01の請求取込は、エージェントではなく<strong>自動化／フロー</strong>の話に分岐する。<strong>「決算業務のためにエージェントを」という発想が、いかに作りすぎになりやすいか</strong>が分布に表れている。
+</div>
+
+<h3 id="s4-2">5.2 現場・保守の再採点（第1巻）</h3>
+<p class="small">第1巻の現場ユースケース42件のうち、<strong>大多数は Tier 1</strong>（作業報告の下書き、会議要約、過去事例の検索など＝素のCopilot、またはMicrosoft提供のFrontlineエージェント）。第1巻で「エージェント化候補12」として挙げたものを、ここで正直に採点し直す。<span class="b b-4">当方整理</span></p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:56px">ID</th><th style="width:180px">候補</th><th style="width:110px">判定</th><th>理由</th></tr></thead>
+<tbody>
+<tr style="background:#f3ecfb"><td><strong>A-01</strong></td><td>機器トラブル一次切り分けナビ</td><td><span class="t tt2">Tier 2</span>→<span class="t tt3">Tier 3</span></td><td>まず宣言型で検証。<strong>安全に関わる固定回答（緊急時の停止手順など）を決定論で持たせる段でCopilot Studioへ昇格</strong>。ここは昇格が正当</td></tr>
+<tr style="background:#e9f4f0"><td><strong>A-02</strong></td><td>社内規程・安全ルールFAQ</td><td><span class="t tt2">Tier 2</span></td><td>安定ナレッジ×全社×反復。宣言型で十分</td></tr>
+<tr style="background:#e9f4f0"><td><strong>A-03</strong></td><td>ヘルプデスクFAQ</td><td><span class="t tt2">Tier 2</span></td><td>同上。実務者が約1時間で構築した実例あり</td></tr>
+<tr style="background:#e9f4f0"><td><strong>A-04</strong></td><td>点検基準・法定点検の照会</td><td><span class="t tt2">Tier 2</span></td><td>基準文書を知識源に。出典タグ必須</td></tr>
+<tr><td>A-05</td><td>案件登録基準ナビ</td><td><span class="t tt2">Tier 2</span>→<span class="t tt3">Tier 3</span></td><td>単純照会なら宣言型。<strong>入力値の正誤を分岐判定させるなら決定論が要りStudioへ</strong></td></tr>
+<tr style="background:#e9f4f0"><td>A-06</td><td>新人オンボーディング・チューター</td><td><span class="t tt2">Tier 2</span></td><td>安定ナレッジ×反復。宣言型</td></tr>
+<tr><td>A-07</td><td>顧客別 過去対応履歴サマリ</td><td><span class="t tt2">Tier 2</span>→<span class="t tt3">Tier 3</span></td><td>案件データの保管先と接地方式が決まって初めて成立。複数ソース横断ならStudio</td></tr>
+<tr style="background:#fdeeed"><td><strong>A-08</strong></td><td><strong>提案書・見積レビュー</strong></td><td><span class="t tt1">Tier 1</span>→<span class="t tt2">Tier 2</span></td><td><strong>まず2クリックプロンプトで足りる。</strong>全社で同一ルーブリックを固定したい段になって初めてTier 2。<strong>いきなりエージェントは作りすぎ</strong></td></tr>
+<tr style="background:#fdf3e3"><td><strong>A-09</strong></td><td>作業報告受付（フォーム型）</td><td><span class="t tt4">Tier 4</span></td><td>Adaptive Card＋エージェントフロー＋SPリスト登録。<strong>書き戻しがあるので正当にTier 4</strong></td></tr>
+<tr style="background:#fdf3e3"><td><strong>A-10</strong></td><td>ヒヤリハット横展開レポーター</td><td><span class="t tta">自動化</span></td><td><strong>会話でなく定期集計＝Power Automate単体。エージェントにしない</strong>（第8章）</td></tr>
+<tr style="background:#e9f4f0"><td>A-11</td><td>プロジェクト履歴の追跡</td><td><span class="t tt2">Tier 2</span></td><td>過去議事録を知識源に。東京建物のビル技術部門の実例</td></tr>
+<tr><td>A-12</td><td>上長エージェント（管理職の分身）</td><td><span class="t tt2">Tier 2</span></td><td>個人スコープの宣言型。<strong>全社公開はしない</strong>。管理職自身が使う姿を見せる施策</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout">
+<div class="t">5.2の要点</div>
+12候補のうち、<strong>純粋にエージェント化が正当なのは A-02/03/04/06/11（Tier 2 の安定ナレッジFAQ系）と、A-01（安全上Studioへ昇格）</strong>。A-08は「まず素のプロンプト」であり<strong>安易なエージェント化を戒める代表例</strong>。A-09はフォーム書き戻しで正当にTier 4、A-10は<strong>エージェントですらなく自動化</strong>。<strong>「候補12」と数えたものの、実際にStudio/フローの作り込みが要るのは A-01・A-09 の2件程度</strong>——ご自身の職域（Studio/PP）が本当に必要になるのは、この見極めの後である。
+</div>
+
+<!-- ===== 6 作ってはいけないもの ===== -->
+<h2 id="s5">6. 作ってはいけないもの（8つのアンチパターン）</h2>
+<p>率直に言う。<strong>下の8つは、どれも「作れてしまう」がゆえに、実装者が陥りやすい。</strong>いずれもMicrosoft公式のコスト・統制原則<span class="cite">[1][3]</span>に反し、かつ「勝てる土俵」（第2章）から外れる。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:30px">#</th><th style="width:210px">アンチパターン</th><th style="width:230px">なぜ誘惑されるか／なぜ誤りか</th><th>誠実な代替</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>一回性の処理をエージェント化</strong>（添付して聞けば済むものを常設化）</td><td>「エージェントを作った」という成果に見える。だが素のCopilotと出力は同じで、保守負債だけ増える＝<strong>存在証明エージェントの典型</strong></td><td>2クリックプロンプトで配布（Tier 1）。作らない</td></tr>
+<tr><td>2</td><td><strong>固定分岐を生成に投げる</strong>（決定論で足りる判定を生成的オーケストレーションに委ねる）</td><td>作るのが速い。だが毎回モデル推論に課金され、出力もばらつく（原則2違反）</td><td>クラシック体験の固定トピック／条件分岐／フローで固める</td></tr>
+<tr><td>3</td><td><strong>バッチ処理をエージェントと称する</strong>（スケジュール/イベント起動なのに対話の皮）</td><td>「AIエージェント」の語感。だが会話でないものに載せると100秒制限・デバッグ困難・不要な課金</td><td>Power Automate単体で組む（第8章）</td></tr>
+<tr><td>4</td><td><strong>1体に全部入りの巨大指示</strong></td><td>1体で何でも答えさせたい。だが常時読み込みの指示は無関係でも毎ターン課金（原則3違反）＋動作が不安定</td><td>核（役割・安全）は軽く、専門知識は知識源／ツールにオンデマンドで逃がす</td></tr>
+<tr><td>5</td><td><strong>1人の便利のために全社公開</strong></td><td>親切心。だが将来の野良エージェント棚卸しコストを自分で生む</td><td>個人スコープに留める。全社公開は承認制（第10章）</td></tr>
+<tr><td>6</td><td><strong>勝てない土俵で賢さ勝負</strong>（汎用要約・汎用リサーチをわざわざCopilotエージェントに）</td><td>「AIらしい」から。だが個人AIに劣り、現場は個人AIに流れ、使われない</td><td>作らない。汎用の賢さは各自の道具に任せ、Copilotは社内データ接地に徹する（第2.2章）</td></tr>
+<tr><td>7</td><td><strong>要件がないのにDataverse/premium/自律</strong></td><td>高機能に見える。だがゼロ円で組めるものを有償化する（全員Premium ¥2,998等）</td><td>SPリスト＋標準コネクタ＋会話起動で組む（第9章）</td></tr>
+<tr><td>8</td><td><strong>効果測定なしに作って放置</strong></td><td>作ること自体が目的化。KPIが「作った数」になる</td><td>作る前に「失敗の判定条件」を決める（第7章）。使われなければ畳む</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout ng">
+<div class="t">8つを貫く一言</div>
+<strong>「これは、素のCopilotより本当に良くなるのか？　個人AIでなくCopilotである必然があるのか？　使われ、価値に変わるのか？」</strong>——この3問に率直に「はい」と言えないものは、作らない。作らない判断こそ、実装者の最も価値ある成果物になることがある。
+</div>
+
+<!-- ===== 7 本当に作るべきものの設計 ===== -->
+<h2 id="s6">7. 本当に作るべきものの設計（Try &amp; Error 仕立て）</h2>
+
+<div class="callout ok">
+<div class="t">7.0 作法 —— 「これでうまくいく」は存在しない</div>
+<p>率直に言えば、<strong>「これで必ずうまくいく」設計は存在しない</strong>。既存事例は保証ではなく<strong>参考</strong>であり、本書の3巻すべてがそうである。だから作り込みは、完成品ではなく<strong>仮説</strong>として出す。各設計を次の4点で書く。</p>
+<ol style="margin:8px 0">
+<li><strong>仮説</strong>：何が良くなると考えるか</li>
+<li><strong>試す最小形</strong>：最も軽い段（多くはAgent Builder）で、まず小さく作る</li>
+<li><strong>失敗の判定条件</strong>：どうなったら「これは違う」と判断するか（作る前に決める）</li>
+<li><strong>失敗が教えること</strong>：うまくいかなくても、<strong>「できない理由」が次の一手を決める</strong>。それ自体が価値</li>
+</ol>
+<p style="margin-top:8px"><strong>言語化されない感覚を、信号として扱う。</strong>現場の「なんか違う」「これは使う気がしない」も、実装者自身の「ここが引っかかる」も、まだ言葉になっていないだけの<strong>データ</strong>である。フローチャート（第4章）は出発点の仮説であって判決ではない。<strong>ラダーが「Tier 2」と言っても、引っかかりが消えないなら、一段軽くして試すか、そもそも作らない</strong>。この感覚を握りつぶさないことが、率直さの実装版である。</p>
+</div>
+
+<h3 id="s6-1">7.1 宣言型（Agent Builder）の作り込み</h3>
+
+<div class="card">
+<h4>設計例A｜経理規程FAQ（F-08 / Tier 2）</h4>
+<div class="tw"><table class="compact">
+<tbody>
+<tr><td style="width:120px"><strong>仮説</strong></td><td>「この費用はどの科目か」等の反復問い合わせを、規程を知識源にした宣言型で減らせる。経理担当の割り込みが減る</td></tr>
+<tr><td><strong>試す最小形</strong></td><td>Agent Builder／知識源＝SharePointの経理規程フォルダ（3〜5ファイル）／指示＝「指定したソースのみ使用・回答に出典（条番号）を付す・判断を伴うものは"担当へ確認"と返す」／公開＝経理＋関連部門に限定</td></tr>
+<tr><td><strong>課金</strong></td><td>作成・利用ともE3＋Copilot範囲でゼロ（M365 Copilot保有者・SharePoint接地）<span class="cite">[1][3]</span></td></tr>
+<tr><td><strong>失敗の判定</strong></td><td>2週間で①問い合わせが減らない ②出典が的外れ ③そもそも使われない、のいずれか</td></tr>
+<tr><td><strong>失敗が教えること</strong></td><td><strong>②出典が的外れ→規程の粒度・構造が検索に向いていない</strong>（＝データ整備の課題が特定できる。朝日新聞の教訓と同じ）。<strong>③使われない→問い合わせの実体は"規程"でなく"例外判断"</strong>（＝FAQでは解けず人が要る、と分かる）。どちらも次の意思決定を進める発見</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="callout">
+<div class="t">Agent Builder作り込みの勘所（率直版）</div>
+<ul style="margin:6px 0">
+<li><strong>「指定したソースのみ使用」は完全遮断ではない</strong>（優先度付け）。指示文でも「知識源にない事項は答えない」と重ねて縛る</li>
+<li>知識源は<strong>.htmlは直接不可・SPO経由のみ、.xlsxは単一シート推奨→Word化が無難</strong>。埋め込み画像（スクショ）は宣言型が解釈可能</li>
+<li>出典タグを必須化すると、<strong>回答の検証可能性＝統制</strong>が上がる。ハルシネーションを人が弾ける</li>
+<li>まず個人〜小チーム公開で回し、<strong>引っかかりが消えてから</strong>広げる。最初から全社公開しない</li>
+</ul>
+</div>
+
+<h3 id="s6-2">7.2 Copilot Studio ＋ フローの作り込み</h3>
+
+<div class="card">
+<h4>設計例B｜機器トラブル一次切り分けナビ（A-01 / Tier 2→3）</h4>
+<div class="tw"><table class="compact">
+<tbody>
+<tr><td style="width:120px"><strong>仮説</strong></td><td>エラーコード表＋診断手順を知識源に、現場が一次切り分けを自己解決でき、ベテランへの照会が減る</td></tr>
+<tr><td><strong>試す最小形</strong></td><td><strong>まずAgent Builder（Tier 2）</strong>：診断ハンドブックをWord化（スクショ埋込）、指示で「根拠のない推測を返さない」</td></tr>
+<tr><td><strong>昇格の判定（→Tier 3）</strong></td><td><strong>安全に関わる固定回答</strong>（通電・停止・ガス系の手順など）を"生成に任せず必ず固定文で出す"必要が出たとき。ここで初めてCopilot Studioへコピーし、<strong>固定トピック＋Allow ungrounded responsesオフ</strong>で決定論化</td></tr>
+<tr><td><strong>失敗の判定</strong></td><td>現場が「結局ベテランに聞く」に戻る／AIの回答が信頼されない</td></tr>
+<tr><td><strong>失敗が教えること</strong></td><td><strong>回答に出典・写真がない→信頼されない</strong>（＝ナレッジに画像/型式別の裏付けが要ると分かる）。<strong>実機症状が多様すぎてハンドブックが追いつかない→ナレッジの穴が可視化</strong>（＝どの機種・症状の知見が不足かが資産として残る）</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="card">
+<h4>設計例C｜作業報告のフォーム受付（A-09 / Tier 4）</h4>
+<div class="tw"><table class="compact">
+<tbody>
+<tr><td style="width:120px"><strong>仮説</strong></td><td>作業報告をAdaptive Cardで受け、SharePointリストに登録し受付番号を返す。報告の様式が揃い、転記が消える</td></tr>
+<tr><td><strong>試す最小形</strong></td><td>Copilot Studio／Ask with Adaptive Cardノード／エージェントフロー（トリガー＝「エージェントがフローを呼び出すとき」→SPリスト「作業報告」に行追加→Respond to the agentで受付No返却）／<strong>非同期オフ・100秒以内・受け皿＝SharePointリスト（Dataverse不使用）</strong></td></tr>
+<tr><td><strong>課金</strong></td><td>SPリスト＝標準コネクタでE3内。エージェントフロー＝13クレジット/100アクション（利用者がCopilot保有なら会話面はゼロレート）<span class="cite">[6]</span> <span class="b b-5">要確認</span></td></tr>
+<tr><td><strong>チャネル注意</strong></td><td><strong>Teams 1:1を第一チャネルに</strong>。M365 CopilotチャネルはAction.Execute完全動作が公式未明文＝要実機<span class="b b-5">要確認</span></td></tr>
+<tr><td><strong>失敗の判定</strong></td><td>100秒超過でFlowActionTimedOut／M365 Copilotチャネルでカードが動かない／現場がフォームよりExcel・紙を好む</td></tr>
+<tr><td><strong>失敗が教えること</strong></td><td><strong>どのチャネルで実際に動くかが実機で判明</strong>（＝公式文書の矛盾を自分の環境で解消できる）。<strong>現場がフォームを嫌う→UIでなく"入力項目が多すぎる"のが本質</strong>（＝報告様式そのものを削る、という業務側の改善に化ける）</td></tr>
+</tbody></table></div>
+</div>
+
+<h3 id="s6-3">7.3 「できない」と分かることの価値</h3>
+<p>制約下のTry&Errorでは、<strong>「できない」に必ずぶつかる。それは失敗ではなく、次の一手を決める情報</strong>である。E3＋Copilotの範囲で遭遇しやすい「できない」と、それが教えることを挙げる。<span class="b b-1">一次情報</span>＋<span class="b b-4">当方整理</span></p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:230px">ぶつかる「できない」</th><th style="width:110px">確度</th><th>それが教えること（次の一手）</th></tr></thead>
+<tbody>
+<tr><td><strong>Box上のファイルに接地できない</strong>（コネクタ未接続）</td><td><span class="b b-1">確認済</span></td><td>ボトルネックはツールでなく<strong>データ配置の意思決定</strong>。「どこに置くか」を先に決めれば解ける、と経営に説明できる</td></tr>
+<tr><td><strong>M365 CopilotチャネルでAdaptive CardのAction.Executeが完全動作しない</strong></td><td><span class="b b-5">要実機</span></td><td>フォーム系は<strong>Teams 1:1に寄せる</strong>設計判断が得られる。公式文書の矛盾を実機で決着させた事実が資産になる</td></tr>
+<tr><td><strong>会話の中で承認待ちが100秒で切れる</strong>（FlowActionTimedOut）</td><td><span class="b b-1">確認済</span></td><td>承認は<strong>リスト作成トリガーの別クラウドフローに分離</strong>すべき、と構造が決まる</td></tr>
+<tr><td><strong>Power Apps画面からのDataverseは全員Premium（¥2,998）</strong></td><td><span class="b b-1">確認済</span></td><td>受け皿は<strong>SharePointリストにする（ゼロ円設計）</strong>、と即断できる</td></tr>
+<tr><td><strong>生成オーケストレーションは英語のみサポートの記載</strong></td><td><span class="b b-5">要確認</span></td><td>日本語で複雑な判断をさせるなら<strong>決定論（クラシック・トピック）に寄せる</strong>方針が立つ</td></tr>
+<tr><td><strong>暗号化／高機密ラベルのファイルはCopilot応答で扱いに制約</strong></td><td><span class="b b-5">要確認</span></td><td>最高機密は<strong>接地対象から外す</strong>二層設計（secure-by-default）にする、と決まる</td></tr>
+<tr><td><strong>ライセンス未保有者は社内データ接地エージェントを使えない／課金</strong></td><td><span class="b b-1">確認済</span></td><td>対象者の線引きが明確になる。貴社は全社Copilot保有のため<strong>この壁は無い</strong>と確認できる（＝強み）</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout ok">
+<div class="t">率直な結論</div>
+<strong>「できない」を早く・安く見つけるほど、投資は守られる。</strong>だからこそ最小形（Agent Builder）で先に当てにいく。重厚にStudioで作り込んでから「できない」に気づくのが、最も高くつく失敗である。<strong>できない理由の発見は、成果物である。</strong>
+</div>
+
+<!-- ===== 8 エージェントにしない自動化 ===== -->
+<h2 id="s7">8. エージェントにしない自動化（Power Automate単体）</h2>
+<p>会話でないもの——スケジュール・イベント・承認待ち——は、エージェントにせず<strong>Power Automate で組む</strong>。E3のシード権で、標準コネクタの自動／スケジュール／インスタント3フローは追加費用ゼロ<span class="cite">[7]</span>。ご自身の職域が最も素直に活きる領域でもある。</p>
+
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:56px">元UC</th><th style="width:180px">やること</th><th style="width:120px">なぜ会話でないか</th><th>フロー構成（E3内・ゼロ円）</th></tr></thead>
+<tbody>
+<tr><td>A-10</td><td><strong>ヒヤリハット横展開ダイジェスト</strong></td><td>定期集計。人が話しかけない</td><td>スケジュールフロー→SPリスト「ヒヤリハット」を集計→Teamsチャネルへダイジェスト投稿。<strong>Copilot要約を挟むならHTTP不要のAI Builderでなく、テキスト整形はフロー内で</strong></td></tr>
+<tr><td>F-07</td><td>決算・点検期限の督促</td><td>期限到来で自動起動</td><td>スケジュールフロー→SPリストの期限列を評価→未了者にTeams/メール通知</td></tr>
+<tr><td>A-09併設</td><td>報告受付後の承認</td><td>承認待ちは会話の外</td><td><strong>SPリスト作成トリガーの別フロー</strong>でApprovals（標準・E3無償）。<strong>エージェントフロー内で承認待ちしない</strong>（100秒制限）</td></tr>
+<tr><td>—</td><td>未登録質問→起票</td><td>イベント起動</td><td>エージェントがフローを呼ぶ→SPリスト「未登録質問」に起票→担当へ通知→受付No返却（Tier 4の一部）</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">3原則（前提の再掲）</div>
+①<strong>受け皿はSharePointリストに統一</strong>（ゼロ円・棚卸しも楽）／②<strong>エージェントは対話起動のみ・自律起動は避ける</strong>（自律はCopilot保有者でもクレジット消費）／③<strong>重い処理はSPリストをキューにして標準クラウドフローに疎結合</strong>（100秒制限とライセンス境界を同時に回避）。<strong>「エージェント＋フロー」を密結合で作り込むより、リスト経由で疎結合にするほうが、安く・壊れにくく・引き継ぎやすい。</strong>
+</div>
+
+<!-- ===== 9 課金マップ ===== -->
+<h2 id="s8">9. E3 ＋ M365 Copilot 課金マップ</h2>
+<p class="small">実装の各判断が「ゼロ円か有償か」を分ける地図。<span class="b b-1">一次情報</span>を基に当方が実務整理 <span class="b b-4">当方整理</span>。単価・細部は貴社契約・実機で確認のこと <span class="b b-5">要確認</span>。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:210px">やること</th><th style="width:120px">E3＋Copilotでの費用</th><th>根拠・注記</th></tr></thead>
+<tbody>
+<tr style="background:#e9f4f0"><td>Agent Builder／Copilot Studioでの<strong>エージェント作成</strong></td><td><strong>含まれる</strong></td><td>M365 Copilotアドオンに含まれる（認証ユーザー）<span class="cite">[1]</span></td></tr>
+<tr style="background:#e9f4f0"><td>Copilot保有者による、M365/Teams/SPO面での<strong>宣言型エージェント利用</strong></td><td><strong>ゼロレート</strong></td><td>Work IQグラウンディング込みでライセンスに含まれる<span class="cite">[3]</span></td></tr>
+<tr style="background:#e9f4f0"><td><strong>SharePointリスト</strong>受け皿＋標準コネクタのフロー</td><td>ゼロ（E3シード権）</td><td>自動/スケジュール/インスタント3種<span class="cite">[7]</span></td></tr>
+<tr style="background:#e9f4f0"><td><strong>Approvals</strong>（Teams承認）</td><td>ゼロ（標準）</td><td>E3で無償。既定環境のDataverse標準装備で足りる</td></tr>
+<tr style="background:#e9f4f0"><td>テストチャット・デザイナーのテスト実行</td><td>ゼロ</td><td>クレジット消費なし</td></tr>
+<tr style="background:#fdf3e3"><td><strong>エージェントフロー</strong>（エージェントがフローを呼ぶ）</td><td>13クレジット/100アクション<span class="b b-5">要確認</span></td><td>会話面はCopilot保有者ゼロレート。フロー実行分の帰属は要実機確認<span class="cite">[6]</span></td></tr>
+<tr style="background:#fdeeed"><td><strong>Power Apps画面からのDataverse</strong></td><td>全利用者にPower Apps Premium 約¥2,998/月</td><td><strong>最大の分岐。</strong>受け皿をSPリストにすれば回避</td></tr>
+<tr style="background:#fdeeed"><td><strong>premiumコネクタ</strong>（Dataverse/HTTP/カスタム）を含むフロー</td><td>Premiumライセンス</td><td>標準コネクタで組めないか先に検討</td></tr>
+<tr style="background:#fdeeed"><td><strong>自律アクション</strong>（トリガーからの自動実行）</td><td>クレジット消費</td><td>Copilot保有者でも課金。対話起動に留める</td></tr>
+<tr style="background:#fdeeed"><td>生成的オーケストレーションの多段推論</td><td>Copilot Credits</td><td>コンテキスト量・推論深度・ステップ数に比例<span class="cite">[3]</span></td></tr>
+<tr style="background:#fdeeed"><td>ライセンス<strong>未保有者</strong>の社内データ接地エージェント利用</td><td>クレジット/機能制限</td><td>貴社は全社保有のため該当者なし（＝強み）</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout ok">
+<div class="t">ゼロ円で組むための3スイッチ</div>
+<strong>①Dataverseを使わない（受け皿＝SPリスト）②自律起動にしない（対話起動）③premiumコネクタを避ける（標準で組む）</strong>。この3つを守る限り、E3＋Copilotの範囲でほぼ追加費用なし。要件がこの3つを本当に必要とするときだけ、費用の相談に上げる。
+</div>
+
+<!-- ===== 10 ガバナンス ===== -->
+<h2 id="s9">10. ガバナンス（作成自由・公開承認制）</h2>
+<p>Microsoft公式は、Agent Builder／Copilot Studio双方に統制原則を課している<span class="cite">[1]</span>。貴社の既存方針とも整合する形で要点を置く。</p>
+<div class="two">
+<div class="card">
+<h4>Agent Builder（M365管理センター側）</h4>
+<ul style="margin:6px 0">
+<li><strong>新たな権限を与えない</strong>：既存のM365権限を尊重。アクセス権のないSPO/Teams/メールの内容は出さない<span class="cite">[1]</span></li>
+<li>標準の監査ログ・アクティビティレポート・DLP/保持ポリシーが適用</li>
+<li>管理は <strong>Copilot &gt; エージェント</strong> ページ（可視化・有効/無効・共有制御・PAYG・Purview）</li>
+</ul>
+</div>
+<div class="card">
+<h4>Copilot Studio（Power Platform管理センター側）</h4>
+<ul style="margin:6px 0">
+<li><strong>ALM</strong>：開発・テスト・本番環境で構造化<span class="cite">[1]</span></li>
+<li><strong>コネクタ統制</strong>：接続先を管理者が制御（DLP）</li>
+<li><strong>組織カタログへの公開は管理者承認制</strong>（＝「作成は自由・公開は承認制」の公式根拠）</li>
+</ul>
+</div>
+</div>
+<div class="callout">
+<div class="t">実装者として最低限守る4点</div>
+①<strong>Default環境で本番を作らない</strong>（情シスの開発/本番環境を使う）／②<strong>作成はビルダーで自由、組織全体への公開だけ承認制</strong>／③<strong>PPACインベントリで自作エージェントを棚卸し可能な状態に保つ</strong>（下書き含む全量・Excel出力・Global Readerのまま閲覧可）／④<strong>知識源のスコープを明示指定</strong>（未指定だと利用者権限内の全サイトが対象になり、図面等の混入リスク）。<strong>作った本人がいなくなっても回る形にしておくのが、負債化を防ぐ最後の一線。</strong>
+</div>
+
+<!-- ===== 11 限界 ===== -->
+<h2 id="s10">11. 限界・未確認事項</h2>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:40px">#</th><th style="width:230px">事項</th><th>状況</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>再採点の件数（57/11/5/4）</td><td>当方整理の概数。UCの粒度の取り方で変わる。<strong>分布の傾向（8割弱は作らない）が主眼</strong>で、正確な件数の主張ではない</td></tr>
+<tr><td>2</td><td>エージェントフローのクレジット帰属</td><td>「13クレジット/100アクション」は確認済だが、Copilot保有者がagentトリガー経由で回したときの帰属逐語は要実機<span class="cite">[6]</span></td></tr>
+<tr><td>3</td><td>M365 CopilotチャネルのAction.Execute</td><td>Adaptive Cardの完全動作は公式未明文。<strong>Teams 1:1を第一チャネルにする前提で、実機検証が必要</strong></td></tr>
+<tr><td>4</td><td>生成オーケストレーションの日本語対応</td><td>FAQに「英語のみサポート」の記載がある一方、実利用の可否は要確認。<strong>本書は決定論寄せを推奨</strong>してリスクを回避</td></tr>
+<tr><td>5</td><td>Dataverse容量・クレジット単価</td><td>貴社テナントの既定容量・M365 Copilot USLの容量加算・円建て単価は契約/実機で確認</td></tr>
+<tr><td>6</td><td>Excel Skills等の新機能の提供状況</td><td>第2巻で触れた2026年6月発表機能は、貴社テナントでの提供段階（GA/プレビュー）を要確認</td></tr>
+<tr><td>7</td><td>本書の判断基準そのもの</td><td>公式ガイダンス<span class="cite">[1][3]</span>に依拠したが、<strong>「これで必ずうまくいく」ものではない</strong>。最小形で試し、失敗の理由から学ぶ前提</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ===== 12 出典 ===== -->
+<h2 id="s11">12. 出典</h2>
+<p class="small">2026年7月24日アクセス確認。<strong>[1]〜[3][7]</strong>＝本書で新規参照したMicrosoft公式。<strong>[4]〜[6]</strong>＝第1・2巻からの継続参照（要旨のみ）。</p>
+<ol style="font-size:13px;line-height:1.9">
+<li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/copilot-studio-experience" target="_blank" rel="noopener">Choose between Agent Builder in Microsoft 365 Copilot and Copilot Studio to build your agent（Microsoft Learn、2026年6月更新）</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agents-overview" target="_blank" rel="noopener">Agents for Microsoft 365 Copilot（Microsoft Learn）</a>／<a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/overview-declarative-agent" target="_blank" rel="noopener">Declarative agents overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/architecture/host-platform" target="_blank" rel="noopener">Choice of agent host（Microsoft Learn、2026年6月）</a>＝コスト最適化2原則・「単純な照会に多段プランニングは不要」の出典</li>
+<li>第1巻「導入事例調査と具体化提案」（本フォルダ）＝現場・保守のユースケース、利用率・効果の相場</li>
+<li>第2巻「上場企業必須業務・中堅規模事例編」（本フォルダ）＝管理部門ユースケース、公式シナリオライブラリ</li>
+<li>Copilot Studio ライセンス・クレジット・Power Platform課金境界（第1巻・関連調査の確定事実。エージェントフロー13クレジット/100アクション、E3シード権、SPリスト受け皿ゼロ円、Dataverse=Power Apps Premium境界）</li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/pricing-billing-skus" target="_blank" rel="noopener">Power Platform ライセンス／課金（Microsoft Learn。E3シード権・標準/premiumコネクタの区分）</a></li>
+</ol>
+
+<div class="hr"></div>
+<p class="small" style="text-align:center;color:var(--sub)">
+Microsoft 365 Copilot 実装判断編（第3巻）｜作るべきか、作らざるべきか<br>
+調査日 2026年7月24日／対象＝E3＋M365 Copilot有償で作れるすべて（Copilot Studio／Power Platform含む）<br>
+上位目的＝AIが企業価値向上に貢献できる体制。第1巻・第2巻と併せてご覧ください。
+</p>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var targets = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  function onScroll(){
+    var y = window.scrollY + 140, cur = null;
+    for (var i=0;i<targets.length;i++){ if (targets[i].offsetTop <= y) cur = targets[i]; }
+    links.forEach(function(a){ a.classList.toggle('active', cur && a.getAttribute('href') === '#'+cur.id); });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('load', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>

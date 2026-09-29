@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft 365 Copilot 導入事例調査と具体化提案書</title>
+<style>
+:root{
+  --navy:#0f2544; --navy2:#1b3a63; --accent:#2f7fd1; --accent2:#00a3a3;
+  --ink:#1a2233; --sub:#5b6980; --line:#dfe5ee; --bg:#f6f8fb; --card:#fff;
+  --ok:#0e7c5a; --warn:#b46a00; --ng:#b3261e; --violet:#6d4bb6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Yu Gothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.85;font-size:15px;}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* layout */
+.wrap{display:flex;min-height:100vh}
+.side{width:290px;flex:none;background:var(--navy);color:#cdd8e8;position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 0 60px}
+.side h1{font-size:14px;margin:0 20px 4px;color:#fff;line-height:1.5;font-weight:700}
+.side .meta{font-size:11px;color:#8ea3c0;margin:0 20px 18px;line-height:1.7}
+.side nav a{display:block;padding:6px 20px 6px 20px;font-size:12.5px;color:#b7c6dc;border-left:3px solid transparent}
+.side nav a:hover{background:rgba(255,255,255,.06);color:#fff;text-decoration:none}
+.side nav a.sub{padding-left:34px;font-size:12px;color:#93a7c4}
+.side nav a.active{background:rgba(47,127,209,.22);border-left-color:var(--accent);color:#fff;font-weight:700}
+.side .grp{font-size:10.5px;letter-spacing:.12em;color:#6f88ab;margin:16px 20px 5px;font-weight:700}
+main{flex:1;min-width:0;padding:34px 46px 120px;max-width:1180px}
+
+/* headings */
+h2{font-size:23px;margin:54px 0 14px;padding:0 0 10px;border-bottom:3px solid var(--navy);color:var(--navy)}
+h2:first-of-type{margin-top:6px}
+h3{font-size:17.5px;margin:32px 0 10px;padding-left:11px;border-left:5px solid var(--accent);color:var(--navy2)}
+h4{font-size:15px;margin:20px 0 8px;color:var(--navy2)}
+p{margin:9px 0}
+ul,ol{margin:9px 0;padding-left:1.5em}
+li{margin:5px 0}
+
+/* hero */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#245a94 100%);color:#fff;border-radius:12px;padding:30px 34px;margin-bottom:8px}
+.hero h1{font-size:26px;margin:0 0 10px;line-height:1.45}
+.hero p{color:#c8d8ee;margin:6px 0;font-size:13.5px}
+.hero .tags{margin-top:14px}
+.hero .tags span{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  border-radius:20px;padding:3px 12px;font-size:11.5px;margin:3px 6px 3px 0}
+
+/* cards & boxes */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 3px rgba(15,37,68,.05)}
+.callout{border-left:5px solid var(--accent);background:#eef5fd;border-radius:0 8px 8px 0;padding:14px 18px;margin:14px 0}
+.callout.warn{border-left-color:var(--warn);background:#fdf5e8}
+.callout.ng{border-left-color:var(--ng);background:#fdeeed}
+.callout.ok{border-left-color:var(--ok);background:#eaf6f1}
+.callout .t{font-weight:700;margin-bottom:4px;font-size:14px}
+.kpi-row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.kpi{flex:1 1 160px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:14px 16px}
+.kpi .n{font-size:25px;font-weight:800;color:var(--navy);line-height:1.2}
+.kpi .l{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.6}
+
+/* badges */
+.b{display:inline-block;font-size:10.5px;padding:1px 8px;border-radius:11px;font-weight:700;
+  vertical-align:middle;margin:0 4px;white-space:nowrap;line-height:1.7}
+.b-1{background:#e3f0fb;color:#14538f;border:1px solid #b9d7f2}   /* 一次情報 */
+.b-2{background:#eef0f4;color:#4a5568;border:1px solid #d3d9e2}   /* 二次情報 */
+.b-3{background:#f3ecfb;color:#5c3d9e;border:1px solid #ddcdf3}   /* 体験談 */
+.b-4{background:#fdf3e3;color:#8a5100;border:1px solid #f2ddba}   /* 当方試算 */
+.b-5{background:#fdeeed;color:#9c1f18;border:1px solid #f5cdca}   /* 要確認 */
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--navy);color:#fff;font-weight:700;font-size:12.5px}
+tbody tr:nth-child(even){background:#fafcfe}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}
+table.compact th,table.compact td{padding:6px 8px;font-size:12.2px}
+
+/* case card */
+.case{background:#fff;border:1px solid var(--line);border-radius:10px;margin:18px 0;overflow:hidden}
+.case>.hd{background:linear-gradient(90deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:11px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.case>.hd .nm{font-size:16.5px;font-weight:700}
+.case>.hd .cat{font-size:11.5px;background:rgba(255,255,255,.16);border-radius:12px;padding:2px 10px}
+.case>.hd .hl{margin-left:auto;font-size:12.5px;color:#ffd98a;font-weight:700}
+.case>.bd{padding:14px 18px}
+.case dl{display:grid;grid-template-columns:106px 1fr;gap:5px 12px;margin:0 0 10px;font-size:13px}
+.case dt{font-weight:700;color:var(--navy2);border-right:1px solid var(--line);padding-right:8px}
+.case dd{margin:0}
+.quote{border-left:3px solid var(--accent2);background:#f2fbfb;padding:8px 14px;margin:10px 0;font-size:13px;color:#254c4c}
+.quote .who{display:block;font-size:11.5px;color:var(--sub);margin-top:4px}
+
+/* prompt box */
+.pb{position:relative;background:#0f1c2e;color:#dfe9f7;border-radius:8px;padding:14px 46px 14px 16px;
+  margin:10px 0;font-family:"Consolas","Yu Gothic",monospace;font-size:12.5px;white-space:pre-wrap;line-height:1.75}
+.pb .cp{position:absolute;top:8px;right:8px;background:#2f7fd1;color:#fff;border:0;border-radius:5px;
+  padding:3px 9px;font-size:11px;cursor:pointer}
+.pb .cp:hover{background:#4b96e2}
+.pb var{color:#ffd98a;font-style:normal}
+
+/* misc */
+.cite{font-size:10.5px;vertical-align:super;color:var(--accent);font-weight:700}
+.small{font-size:12.2px;color:var(--sub)}
+.hr{height:1px;background:var(--line);margin:26px 0}
+.chk{list-style:none;padding-left:0}
+.chk li{padding-left:26px;position:relative}
+.chk li:before{content:"☐";position:absolute;left:2px;color:var(--accent);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+@media(max-width:860px){
+  .wrap{flex-direction:column}.side{position:static;width:100%;height:auto}
+  main{padding:20px 16px 60px}.case dl{grid-template-columns:1fr}
+  .case dt{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media print{
+  .side{display:none}main{padding:0;max-width:100%}
+  .case,.card,table{break-inside:avoid}h2{break-after:avoid}
+  .pb .cp{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="side">
+  <h1>Microsoft 365 Copilot<br>導入事例調査と具体化提案書</h1>
+  <div class="meta">調査日：2026年7月23日<br>想定読者：導入推進責任者／情報システム部門／経営層<br>対象：空調メンテナンス業・約1,000名・上場</div>
+  <nav id="toc">
+    <div class="grp">SUMMARY</div>
+    <a href="#s0">0. 要旨（結論先出し）</a>
+    <a href="#s1">1. 調査の方法と出典の格付け</a>
+    <div class="grp">CASE CATALOG</div>
+    <a href="#s2">2. 国内事例カタログ（16件）</a>
+    <a href="#s2-1" class="sub">2.1 一覧比較表</a>
+    <a href="#s2-2" class="sub">2.2 全社展開・大規模</a>
+    <a href="#s2-3" class="sub">2.3 現場・設備系</a>
+    <a href="#s2-4" class="sub">2.4 同規模（1,000名前後）</a>
+    <a href="#s2-5" class="sub">2.5 エージェント内製</a>
+    <a href="#s2-6" class="sub">2.6 部門単位・中堅中小</a>
+    <a href="#s3">3. 海外事例（フィールドサービス中心）</a>
+    <div class="grp">ANALYSIS</div>
+    <a href="#s4">4. 横断分析</a>
+    <a href="#s4-1" class="sub">4.1 展開パターンの型</a>
+    <a href="#s4-2" class="sub">4.2 利用率の実態と目標値</a>
+    <a href="#s4-3" class="sub">4.3 効果の相場観</a>
+    <a href="#s4-4" class="sub">4.4 成功要因15</a>
+    <a href="#s4-5" class="sub">4.5 つまずきの実態</a>
+    <a href="#s5">5. Microsoft公式の導入方法論</a>
+    <a href="#s6">6. 効果測定の設計</a>
+    <div class="grp">PROPOSAL</div>
+    <a href="#s7">7. 貴社への具体化提案</a>
+    <a href="#s7-1" class="sub">7.1 前提と論点の整理</a>
+    <a href="#s7-2" class="sub">7.2 提案の骨子（8本）</a>
+    <a href="#s7-3" class="sub">7.3 部門別ユースケース42選</a>
+    <a href="#s7-4" class="sub">7.4 エージェント化候補12</a>
+    <a href="#s7-5" class="sub">7.5 90日ロードマップ</a>
+    <a href="#s7-6" class="sub">7.6 12か月定着カレンダー</a>
+    <a href="#s7-7" class="sub">7.7 KPI設計</a>
+    <a href="#s7-8" class="sub">7.8 ROI試算（層別）</a>
+    <a href="#s7-9" class="sub">7.9 配布物・文面ひな形</a>
+    <a href="#s8">8. 想定問答</a>
+    <div class="grp">APPENDIX</div>
+    <a href="#s9">9. 本書の限界・未確認事項</a>
+    <a href="#s10">10. 出典一覧</a>
+  </nav>
+</aside>
+
+<main>
+<div class="hero">
+  <h1>Microsoft 365 Copilot 導入事例調査と具体化提案書</h1>
+  <p>Microsoft 公式事例・公式ドキュメントを主軸に、実務者の体験談を補完として収集・分析し、<br>空調メンテナンス業（東証上場・約1,000名・現場技術者比率が高い）向けに提案へ落とし込んだもの</p>
+  <div class="tags">
+    <span>国内事例 16件</span><span>海外事例 13件</span><span>公式方法論 5点</span>
+    <span>ユースケース 42選</span><span>エージェント候補 12</span><span>出典 40件</span>
+  </div>
+</div>
+
+<!-- ============ 0 ============ -->
+<h2 id="s0">0. 要旨（結論先出し）</h2>
+
+<div class="callout ok">
+<div class="t">結論</div>
+貴社は<strong>有償ライセンスを全社員に配り終えている</strong>。したがって残る勝負どころは「配布」ではなく<strong>「使われる状態をつくること」</strong>である。事例が一致して示すのは、成果を出した企業とそうでない企業を分けたのが機能でも価格でもなく、<strong>①業務ルールへの組み込み ②現場に届く形の設計 ③測定と継続施策</strong>の3点だという事実である。
+</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="n">80〜96%</div><div class="l">成果を出した企業の月間アクティブ率（MAU）の実測レンジ<span class="cite">[1][2][6][9][10]</span></div></div>
+  <div class="kpi"><div class="n">20〜30%</div><div class="l">有償シート全体の週次利用率とされる業界推計（＝配っただけでは使われない）<span class="cite">[38]</span></div></div>
+  <div class="kpi"><div class="n">月5〜12h</div><div class="l">1人あたり削減時間の実測レンジ（国内外事例）<span class="cite">[5][7][21]</span></div></div>
+  <div class="kpi"><div class="n">約1.5h</div><div class="l">貴社の損益分岐点。全社員が月1.5時間節約すればライセンス費は回収<span class="cite">[当方試算]</span></div></div>
+</div>
+
+<h3>要旨6点</h3>
+<table class="compact">
+<thead><tr><th style="width:26px">#</th><th style="width:190px">言えること</th><th>根拠（事例・出典）</th><th style="width:230px">貴社への含意</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>投資判断の焦点はROIではなく活用率</strong></td>
+<td>ライセンス¥4,497/月 ÷ 時間単価¥3,000 ＝ <strong>月1.5時間/人</strong>で損益分岐。実測効果は月5〜12時間（JCB 5〜6h<span class="cite">[7]</span>／デンソー 12h<span class="cite">[5]</span>／Toshiba 5.6h<span class="cite">[20]</span>／Forrester 9h<span class="cite">[21]</span>）＝分岐点の3〜8倍</td>
+<td>「元が取れるか」はもう論点ではない。「使われるか」だけが論点。経営説明もこの一本に絞る</td></tr>
+
+<tr><td>2</td><td><strong>教育コストはライセンス費より大きい</strong></td>
+<td>Forrester TEIの複合組織モデルで、3年現在価値は教育・習熟コスト <strong>$6.9M</strong> ＞ ライセンス費 <strong>$5.7M</strong>。前提は新規ユーザー1人あたり公式研修10時間＋年間6時間の継続的な自己習熟<span class="cite">[21]</span></td>
+<td>推進予算・工数を「付け足し」で見積もると必ず失速する。年間1人4〜16時間の学習時間を業務時間として明示的に確保</td></tr>
+
+<tr><td>3</td><td><strong>効くのは「使ってください」ではなく業務ルール化</strong></td>
+<td>NTTドコモ：会議は「議論は人・議事録はCopilot」、資料は「上司提出前にCopilotが一次レビュー」を<strong>業務の前提として設定</strong>→配備1か月でMAU 90%、KPI「月10時間創出」超過達成<span class="cite">[1]</span>。SBテクノロジーは営業部門のMBOに必須項目化→利用率92%<span class="cite">[10]</span></td>
+<td>推奨ではなくルールにする。まず2つだけ（議事録・提出前レビュー）から</td></tr>
+
+<tr><td>4</td><td><strong>現場技術者にはホワイトカラー型の使い方が届かない</strong></td>
+<td>九電：現場の宿直体制表素案、ヒヤリハット事例集の要約と水平展開<span class="cite">[3]</span>。デンソー：製造班長が<strong>夜勤時に昼間会議の要約を確認</strong><span class="cite">[5]</span>。Siemens：フィールド技術者10,000人超・年間140万件超の作業報告書をAI生成し<strong>品質を標準化</strong><span class="cite">[17]</span>。Microsoft公式のFrontlineエージェントは<strong>シフト開始のキャッチアップ／シフト終了の引き継ぎ下書き</strong>が主機能<span class="cite">[29]</span></td>
+<td>現場向けは「報告書」「引き継ぎ」「過去事例の検索」の3点に絞る。入口はTeamsモバイル</td></tr>
+
+<tr><td>5</td><td><strong>エージェントは「高機能」より「作れる人が多い」が勝つ</strong></td>
+<td>東京建物：あえてCopilot Studioではなく<strong>シンプルなエージェントビルダーに限定</strong>し現場の抵抗感を下げ、1年弱で<strong>約500体</strong>を事業部門社員が作成。方針は「教えすぎない・作り込みすぎない」<span class="cite">[9]</span>。SCSK：「全社展開を見据えると高度なプロンプト作成スキルの習得は現実的ではない」としてエージェントに着目<span class="cite">[12]</span></td>
+<td>貴社の既存方針（作成は自由・公開は承認制）と整合。作成の入口をビルダーに寄せる</td></tr>
+
+<tr><td>6</td><td><strong>データ整備の遅れが天井になる</strong></td>
+<td>朝日新聞社：「統一された保管ルールがないため検索性・再利用性に課題」<span class="cite">[8]</span>。日本製鉄：SharePoint Onlineに集約済みだったため「新たな保管場所も権限設計も不要ですぐ使える環境が整っていた」<span class="cite">[4]</span></td>
+<td>Box全社集約は<strong>Copilotの効き方を左右する最上流の意思決定</strong>。接続方式の決定を先送りしない</td></tr>
+</tbody>
+</table>
+
+<div class="callout warn">
+<div class="t">本書で「提案」と呼んでいるもの</div>
+第2〜6章は<strong>事実の収集と分析</strong>（出典付き）。第7章以降が<strong>貴社前提に当てはめた提案</strong>で、当方の判断・試算を含む。両者はバッジで区別している。
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1">1. 調査の方法と出典の格付け</h2>
+
+<h3>1.1 収集方針</h3>
+<p>ご指示のとおり <strong>Microsoft 社の公開情報を最優先</strong>とし、次の順で収集した。</p>
+<ol>
+<li><strong>Microsoft Customer Stories（日本語・英語）</strong>：企業名・規模・導入時期・数値が実名で公開されている一次情報。ただし数値は各社の自己申告であり算出根拠は非公開のものが多い（後述の限界参照）</li>
+<li><strong>Microsoft Learn / Microsoft Adoption / Microsoft 365 Blog / WorkLab</strong>：製品仕様・導入方法論・調査レポート。仕様の裏取りに使用</li>
+<li><strong>Microsoft 委託の第三者調査</strong>：Forrester Total Economic Impact™（TEI）。前提条件が全面開示されており、試算モデルとして転用可能</li>
+<li><strong>実務者の体験談（Qiita／note／SIer の社内レポート）</strong>：公式事例が書かない「うまくいかなかったこと」「手を動かした手順」を補完するために採用。<strong>公式情報と突き合わせて矛盾しないもののみ</strong>を掲載し、体験談バッジを付与</li>
+</ol>
+
+<h3>1.2 確度バッジの定義</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:120px">バッジ</th><th style="width:200px">意味</th><th>本書での扱い</th></tr></thead>
+<tbody>
+<tr><td><span class="b b-1">一次情報</span></td><td>Microsoft 公式サイト／公式ドキュメントに記載</td><td>そのまま根拠として使用可。数値は原文どおり転記</td></tr>
+<tr><td><span class="b b-2">二次情報</span></td><td>ベンダー・調査会社・報道による集計</td><td>傾向の把握に使用。単独では意思決定の根拠にしない</td></tr>
+<tr><td><span class="b b-3">体験談</span></td><td>個人・事業会社の実務レポート</td><td>手順や失敗の参考として使用。数値は参考値扱い</td></tr>
+<tr><td><span class="b b-4">当方試算</span></td><td>公開値をもとに当方が計算・推定</td><td>前提条件を必ず併記。前提が変われば結論も変わる</td></tr>
+<tr><td><span class="b b-5">要確認</span></td><td>出典間の不整合・貴社テナントでの実機確認が必要</td><td>第9章に一覧化。断定していない</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>1.3 事例の選定基準</h3>
+<p>ご指示の「調査し尽くす」に対し、単純な件数ではなく<strong>貴社に転用できる観点</strong>で網羅性を確保した。具体的には次の6軸をすべて埋めるように選定している。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">軸</th><th style="width:110px">充足</th><th>代表事例</th></tr></thead>
+<tbody>
+<tr><td>従業員1,000名前後の同規模</td><td>4件</td><td>OBC（1,115ライセンス）／SBテクノロジー（1,100名）／JCB（1,600→全社）／千代田区（約900）</td></tr>
+<tr><td>現場・設備・保守の業態</td><td>4件</td><td>九州電力グループ／日本製鉄／東京建物（ビル技術部門）／Siemens Smart Infrastructure</td></tr>
+<tr><td>全社展開の進め方</td><td>6件</td><td>NTTドコモ／デンソー／三井物産／住友商事／日本製鉄／朝日新聞社</td></tr>
+<tr><td>エージェント内製</td><td>4件</td><td>東京建物（約500体）／OBC／SCSK／千代田区</td></tr>
+<tr><td>定量効果の算出方法</td><td>5件</td><td>学情（時間・金額）／JCB（用途別内訳）／九電（%削減）／OBC（ROI 1.78）／Forrester TEI</td></tr>
+<tr><td>失敗・つまずき</td><td>6件</td><td>三井物産（抵抗感）／朝日新聞（データ整備）／日本製鉄（更新チャネル）／九電（活用イメージ）／内田洋行／実務者ブログ</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2">2. 国内事例カタログ（16件）</h2>
+<p class="small">出典はすべて Microsoft 公式サイト（Customer Stories／Microsoft for business）。<span class="b b-1">一次情報</span> 数値は原文どおり。</p>
+
+<h3 id="s2-1">2.1 一覧比較表</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr>
+<th style="width:104px">企業／組織</th><th style="width:74px">業種</th><th style="width:150px">展開の推移</th>
+<th style="width:78px">利用率</th><th style="width:170px">定量効果</th><th>効いた施策（本書の着眼点）</th>
+</tr></thead>
+<tbody>
+<tr><td><strong>NTTドコモ</strong><span class="cite">[1]</span></td><td>通信</td>
+<td>パイロット検証 → 2026年1月 全社26,700ライセンス</td><td>MAU <strong>90%</strong>（配備1か月）</td>
+<td>KPI「月10時間/人の生産性創出」を<strong>超過達成</strong></td>
+<td>会議・資料レビューを<strong>業務ルール化</strong>／Copilot万博（4社100件超・2,000人視聴）／年間延べ25,000人がイベント参加／コミュニティ4,000人／情シス部長14名が「上長エージェント」自作</td></tr>
+
+<tr><td><strong>九州電力グループ</strong><span class="cite">[3]</span></td><td>電力</td>
+<td>2023/11 PoC 約400名 → 2024/4 第2フェーズ1,800名 → 2025/5 約1万人</td><td>—</td>
+<td>時間削減 <strong>最大9.9% → 最大13.2%</strong>（打合せ／メール・チャット／資料作成）</td>
+<td><strong>リバースメンタリング</strong>（若手→経営層）／Copilotチャレンジカップ83件／「フル活用した1日」事例集を中堅・管理職・ベテラン編で作成／現場の宿直体制表・ヒヤリハット水平展開</td></tr>
+
+<tr><td><strong>日本製鉄</strong><span class="cite">[4]</span></td><td>鉄鋼</td>
+<td>2024/4 パイロット300 → 2025/1 4,400 → グループ11,000シート</td><td>—</td>
+<td>年間<strong>数万時間</strong>／拡大後1か月でAIメモ約2万件・メール要約約4,500件・Chat 5万回超</td>
+<td><strong>70%部門割当＋30%手挙げ</strong>／<strong>30日未使用でライセンス返却・再配分</strong>／プロンプトコンテスト（MS審査員参加）／半期→月次チャネル移行を説得</td></tr>
+
+<tr><td><strong>デンソー</strong><span class="cite">[5]</span></td><td>自動車部品</td>
+<td>2023/10 300 → 2024/4 6,000 → 2024/7 本社30,000</td><td>—</td>
+<td>先行300名で <strong>1人月12時間削減</strong></td>
+<td>効果測定を<strong>3か月に1回の本部長会議で報告</strong>／ユーザー会でユーザー自身が発表／コピペ可能なプロンプト＋回答例／夜勤班長が会議要約を活用</td></tr>
+
+<tr><td><strong>三井物産</strong><span class="cite">[6]</span></td><td>商社</td>
+<td>2023/9 EAP 300 → 2024/7 1,400 → 2024/12 全社（派遣含む）→ 約5,000</td><td>MAU <strong>96〜100%</strong></td>
+<td>—（時間削減より価値創造の測定方法を模索中と明記）</td>
+<td><strong>個別相談会を本社で週1回・延べ120回</strong>／各部門にキーユーザー／セキュリティe-ラーニング必須化／「楽しい」→「こんな使い方をしている人がカッコイイ」への<strong>メッセージ転換</strong></td></tr>
+
+<tr><td><strong>JCB</strong><span class="cite">[7]</span></td><td>金融</td>
+<td>2024/1 440（PoC）→ 6月 1,000 → 10月 1,600 → 2025年度 全社員</td><td>月間利用率 <strong>半年平均83%</strong></td>
+<td>PoC：300人中7割が時間減を実感・<strong>平均5時間/月</strong>／本格導入後 <strong>約6時間/月</strong>（用途トップ5合計）</td>
+<td><strong>週次Tips配信</strong>（Teams・プロンプト共有機能で保存再利用）／勉強会動画の受講必須化＋ガイドライン小テスト／社長が月1回マネージャー会議で推奨</td></tr>
+
+<tr><td><strong>朝日新聞社</strong><span class="cite">[8]</span></td><td>メディア</td>
+<td>2024/8〜12 検証 約300名 → 2025/5 ほぼ全部署</td><td>実績ありユーザー <strong>9割超</strong></td>
+<td>平均 <strong>週2時間</strong>、最大 <strong>週20時間</strong></td>
+<td>社長がトップのAI委員会（2025/4発足）／AIエバンジェリスト育成／<strong>「データ保管ルールがAIに適していない」を課題として公言</strong></td></tr>
+
+<tr><td><strong>東京建物</strong><span class="cite">[9]</span></td><td>不動産</td>
+<td>2024/3 Chat全社 → 2024/5 現場活用開始 → 2025/5 全社完了</td><td>MAU 平均<strong>約80%</strong>（最高90%超）</td>
+<td>7割以上が業務効率化に寄与と回答／<strong>約500体のエージェント</strong>を1年弱で内製</td>
+<td><strong>あえてエージェントビルダーに限定</strong>して抵抗感を低減／「教えすぎない・作り込みすぎない」／ビル技術部門が議事録読込みのプロジェクト履歴追跡エージェントを作成</td></tr>
+
+<tr><td><strong>SBテクノロジー</strong><span class="cite">[10]</span></td><td>IT（1,100名）</td>
+<td>2024/9 導入決定 → <strong>2か月後の11月に全社1,100人</strong></td><td>利用率 <strong>92%</strong></td>
+<td>「時間削減ではなく<strong>時間の使い方の変化</strong>」を指標に設定</td>
+<td><strong>賞金100万円のコンテスト（応募490件超）</strong>／<strong>営業部門のMBOに必須項目化</strong>／全社員参加必須の勉強会／Viva Insightsで高頻度ユーザーを特定しヒアリング</td></tr>
+
+<tr><td><strong>OBC</strong><span class="cite">[2]</span></td><td>IT（1,000〜9,999名）</td>
+<td>検証50 → 154 → 新入社員104名全員 → 2026/2 <strong>1,115ライセンス</strong></td><td>MAU <strong>90%前後</strong></td>
+<td><strong>ROI 1.78</strong>（6か月の支援価値約5.75億円／ライセンス費約3.22億円）／内製で運用コスト<strong>1/2</strong></td>
+<td><strong>会議室スピーカー整備・音声プロファイル登録で話者識別精度を改善</strong>／長期未利用者からライセンス回収（再貸与可）／Excel・Word・PPT編のショート動画</td></tr>
+
+<tr><td><strong>住友商事</strong><span class="cite">[11]</span></td><td>商社</td>
+<td>2023/9 EAP 300 → 2024/4 <strong>8,800ライセンス</strong>（日本企業初のグローバル全社導入）</td><td>—</td>
+<td>EAP時点で満足が<strong>7割</strong></td>
+<td>生成AI実装支援組織<strong>「SC-Ai Hub」</strong>を法務部・DX子会社・SIerと合同で設立／<strong>社内食堂で動画放映・ポスター掲示</strong>／各SBUにアンバサダー／プロンプトテンプレート全社展開</td></tr>
+
+<tr><td><strong>SCSK</strong><span class="cite">[12]</span></td><td>SIer</td>
+<td>挙手制3,000 → 2025年春 約7,000</td><td>—</td>
+<td>「1人月業務で<strong>1.1人月</strong>のパフォーマンス」を想定</td>
+<td><strong>10余りの候補から3つに絞ってエージェント化</strong>（提案書レビュー／メンバー情報共有／活動把握）／提案書レビューはセルフ・上長・壁打ちの3段構成</td></tr>
+
+<tr><td><strong>千代田区</strong><span class="cite">[13]</span></td><td>自治体</td>
+<td>2024/8 実証150名 → 300名 → 2025/10 全庁約900</td><td>アクティブ率 <strong>92%→95%</strong></td>
+<td>月平均<strong>約300時間</strong>削減（1人あたり2時間）／継続利用意向 <strong>97%→99%</strong></td>
+<td><strong>「なんでも相談会」を段階的に減衰</strong>（毎週→隔週→月1）／「いいね選手権」で約20件のプロンプトを表彰／SharePointに事例集</td></tr>
+
+<tr><td><strong>学情</strong><span class="cite">[14]</span></td><td>人材（東証プライム）</td>
+<td>2025/2 から段階展開・3か月で6回研修（各回200〜250名）</td><td>アクティブ率 <strong>100%</strong></td>
+<td>3か月で <strong>5,004時間</strong>削減・<strong>1,305万円</strong>のコスト削減</td>
+<td>新入社員の<strong>業務開始前研修</strong>にハンズオンを組込／ヒアリングを経てコピペ可能なプロンプト集・部門別ユースケース集を作成</td></tr>
+
+<tr><td><strong>ソフトクリエイト</strong><span class="cite">[15]</span></td><td>IT（営業部門）</td>
+<td>営業部門単位で実践</td><td>—</td>
+<td><strong>1人90分/日</strong>削減（事前準備30＋商談後集約30＋提案作成30）／5名なら1日450分＝1人日相当</td>
+<td>商談録画を<strong>「背景／目的／手段／達成基準」に構造化</strong>し認識ズレを抽出／提案書添削エージェント／隔週の会議体で成果共有とOJT</td></tr>
+
+<tr><td><strong>ユーザーサイド</strong><span class="cite">[16]</span></td><td>IT（中堅）</td>
+<td>営業推進課からスモールスタート</td><td>—</td>
+<td>月<strong>10時間</strong>の残業削減</td>
+<td>「スモールスタートが重要」／Excelマクロ生成・Power BIダッシュボードを初回約1か月で4つ作成</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s2-2">2.2 全社展開・大規模の型</h3>
+
+<div class="case">
+  <div class="hd"><span class="nm">NTTドコモ</span><span class="cat">通信／26,700ライセンス</span><span class="hl">配備1か月でMAU 90%</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>地域・支社と合同で現場パイロット検証 → 社内共通業務（会議・資料作成・情報検索）を定義し<strong>業務置き換えルールを設計</strong> → 2026年1月 全社配備完了。約12,000ユーザーが新規利用者でありながら、稼働後1か月でMAU 90%を達成</dd>
+      <dt>体制</dt><dd>情報システム部グループIT戦略推進室 × 経営企画部グループシナジー推進室の<strong>二部門連携</strong>。各部門のAI主幹も議論に参加</dd>
+      <dt>KPI</dt><dd>共通KPI「<strong>月10時間/人の生産性創出</strong>」を設定し、超過達成</dd>
+      <dt>定着施策</dt><dd>全社員向けハンズオン／経営層向け勉強会／<strong>「ドコモグループCopilot万博」</strong>＝グループ4社から100件超のユースケースを集約し2,000人が配信視聴／年間延べ25,000人がCopilot関連イベントに参加／相互コミュニティ4,000人規模</dd>
+      <dt>特筆</dt><dd>情報システム部長<strong>14名が「上長エージェント」を自作</strong>し実践モデルを提示。部長が自身の関心事や人となりを反映した個人用エージェントを構築する「AI部長エージェント」</dd>
+      <dt>つまずき</dt><dd>AIによるレビューで「率直な指摘が返ってくる」ことへの初期的戸惑い → <strong>AIエージェントを「試行錯誤の相手」と再定義</strong>して心理的ハードルを低下させた</dd>
+    </dl>
+    <div class="quote">Copilot導入ではなく「実際に使われ、業務が変わる状態」を重視し、「なぜ使うのか」を社員が納得できることを定着化の鍵と位置付けた
+      <span class="who">— 情報システム部 Copilot全社配備プロジェクトリーダー 宮本聖也氏（要旨）<span class="cite">[1]</span></span></div>
+    <div class="callout"><div class="t">貴社への転用ポイント</div>
+    <strong>「会議は議論に人が集中し議事録はCopilot」「上司提出前にCopilotが一次レビュー」の2つを業務の前提にした</strong>という点が本事例の核心。ツール研修ではなく業務手順の書き換えである。貴社でも点検報告・作業報告・稟議の3系統で同種のルールを2つだけ先に決めるのが再現性が高い。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">日本製鉄</span><span class="cat">鉄鋼／11,000シート（グループ）</span><span class="hl">段階拡大とライセンス回収ルールの教科書</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2024年2月 検討開始 → 2024年4月 <strong>パイロット300シート・4か月</strong> → 2024年末 プロンプトコンテスト → 2025年1月 ライセンス更新時に<strong>4,400シート</strong>へ → グループ全体11,000シート</dd>
+      <dt>配布方針</dt><dd><strong>約70%を各部署へ割当・約30%を手挙げ制</strong>。さらに<strong>30日間未使用ならライセンス返却</strong>し、新規希望者へ再配分するルールを明文化</dd>
+      <dt>人選</dt><dd>DX人材施策で育成した<strong>シチズンデータサイエンティスト</strong>と、先行してAzure OpenAI Serviceを検証していたコミュニティに募集をかけ、部門・職種に配慮して人選</dd>
+      <dt>実測</dt><dd>4,400ユーザー拡大後の1か月で、Teams会議のAIメモ約2万件／メールスレッド要約約4,500件／Copilot Chatによる社内ファイル検索で5万回以上のプロンプト送信</dd>
+      <dt>効果算定</dt><dd>パイロット参加者アンケートの「1日の時間削減」平均値をもとに4,400シート換算で<strong>年間数万時間</strong>と試算</dd>
+      <dt>成熟度モデル</dt><dd>レベル1「公開情報のみ」／レベル2「社内情報をプロンプトに含める」／レベル3「社内データから作成したナレッジベースと組み合わせる」（現在地）／レベル4「社内ナレッジベースを追加学習した専用モデル」。<strong>「法務、保全など業務特化型AIエージェントの活用も重要なテーマ」</strong>と明言</dd>
+      <dt>つまずき</dt><dd>自製VBAアプリ検証のため半期チャネルを採用していたが、Copilotは月次チャネルが必要。当初はパイロット300名に<strong>PC2台を貸与</strong>して凌いだが、4,400名ではコスト・管理・セキュリティ上不可能と判断 → リスクを説明して月次チャネル移行、半期チャネルへ戻す手順も整備 → <strong>移行後のトラブル報告はゼロ</strong></dd>
+    </dl>
+    <div class="quote">期待しているのは、当社の長い歴史の中で培ってきた暗黙知を、生成AIにより発掘して活用することです。経験の浅い従業員も的確かつ迅速な判断が可能となります
+      <span class="who">— 執行役員 デジタル改革推進部長 情報システム部長 星野毅夫氏<span class="cite">[4]</span></span></div>
+    <div class="callout"><div class="t">貴社への転用ポイント</div>
+    <strong>「保全」を業務特化型エージェントの筆頭に挙げている</strong>のは、貴社の中核業務そのもの。また「暗黙知の発掘による若手の判断支援」は、ベテラン依存が強い空調メンテナンス業の技能伝承課題に直結する。段階拡大が前提の同社と異なり貴社は既に全社配布済みのため、<strong>移すべきは配布方法ではなく「30日ルール」「コンテスト」「レベル定義」の3点</strong>。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">デンソー</span><span class="cat">自動車部品／本社30,000名</span><span class="hl">先行300名で1人月12時間削減</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>3ステップ。①2023年10月 IT部門と有志300人でリスク検証 ②2024年4月 部門長および選出社員6,000人 ③2024年7月 本社30,000人への本格導入決定（グループ・30万人規模を視野）</dd>
+      <dt>効果</dt><dd>先行利用300人で<strong>1人あたり月12時間</strong>の業務時間削減を確認。アンケートで定量（時間）と定性（実感値）の両方を測定</dd>
+      <dt>報告体制</dt><dd>効果測定結果を<strong>3か月に1回の本部長会議に報告</strong></dd>
+      <dt>現場ユースケース</dt><dd><strong>製造部門の班長が交代勤務で、昼間のオンライン会議の要約を夜勤時に確認</strong>／設計部門が過去の設計情報・資料をSharePoint検索の代わりにCopilotで要約取得し、蓄積データから気づかなかった注意点の助言を得て設計品質が向上／グローバル業務の英文資料作成と和訳／若手が「詳しい人に聞くことをはばかられる」社内用語・会議室情報などを照会</dd>
+      <dt>定着施策</dt><dd>先行利用のアンケートから<strong>活用パターンの事例集</strong>を作成し配布／<strong>ユーザー会でユーザー自身が成功事例を発表</strong>／Teams経由の動画配信とウェビナー／<strong>プロンプトと回答例をコピー＆ペースト可能な形で掲載</strong></dd>
+      <dt>つまずき</dt><dd>200以上の部門で利用率に差が生じ、その管理が課題。IT部門からの情報発信だけでは足りず、ユーザー発信による共感獲得が必要と認識。プロンプト精度の習熟にも時間を要した</dd>
+    </dl>
+    <div class="callout"><div class="t">貴社への転用ポイント</div>
+    <strong>交代勤務者が会議に出られない問題をCopilotの要約で解いた</strong>という一点だけでも、24時間対応・当直のある空調メンテナンス業にそのまま移植できる。「3か月に1回、役員会に効果を報告する」という運用も、上場企業の統制文脈で説明しやすい。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">三井物産</span><span class="cat">商社／約5,000ユーザー</span><span class="hl">MAU 96〜100%（調査中で最高水準）</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2023年9月 EAP 300ユーザーで検証 → 2024年7月 拡大トライアル1,400 → 2024年12月 <strong>派遣スタッフを含む全社</strong>へ → 2025年6月時点 約5,000ユーザー。海外は米国・タイで2025年4月開始</dd>
+      <dt>定着施策</dt><dd>各部門にキーユーザーを配置して相談役に／<strong>個別相談会を本社で週1回ペース・延べ120回</strong>／セキュリティe-ラーニングの受講必須化／実際のユーザー事例を紹介する動画</dd>
+      <dt>メッセージ設計</dt><dd>「楽しい」→「<strong>こんな使い方をしている人がカッコイイ</strong>」へと段階的にメッセージを変えた</dd>
+      <dt>つまずき</dt><dd><strong>「自身の仕事に誇りを持っている従業員が、この精度なら自分でやりたいと考えていた」</strong>という抵抗感／「どういうシーンで、どういった使い方をしたら価値があるのか分からない」という悩み／アクセス権設定の見直し、データ棚卸し、DPIA実施、ガイドライン整備、海外法対応</dd>
+    </dl>
+    <div class="quote">生成AI活用に関する費用は、コストではなく先行投資と考えています
+      <span class="who">— デジタル総合戦略部長 浅野謙吾氏<span class="cite">[6]</span></span></div>
+    <div class="callout warn"><div class="t">貴社への転用ポイント（重要）</div>
+    <strong>「この精度なら自分でやりたい」という抵抗は、技術者集団ほど強く出る。</strong>貴社は現場技術者比率が高く、専門性への誇りが定着の壁になり得る。対処は精度の弁明ではなく、<strong>用途を「ゼロからの生成」ではなく「たたき台づくり」と「検索の代替」に限定して提示する</strong>こと。九電も「初期案のたたき台があることで検討のスピードが上がる」と同じ言い方をしている<span class="cite">[3]</span>。</div>
+  </div>
+</div>
+
+<h3 id="s2-3">2.3 現場・設備系（貴社に最も近い業態）</h3>
+
+<div class="case">
+  <div class="hd"><span class="nm">九州電力グループ</span><span class="cat">電力／約1万人</span><span class="hl">PoCで9.9%→13.2%の時間削減を実測</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2023年11月 Microsoft Copilot（旧Bing Chat Enterprise）導入と同時にM365 CopilotのPoC開始 → 第1フェーズ<strong>約400名・4か月</strong> → 2024年4月 第2フェーズ<strong>1,800名・約1年</strong> → 2025年5月 <strong>約1万人へ全社展開</strong>。2024年7月にAI基本方針を策定</dd>
+      <dt>測定設計</dt><dd>測定項目を<strong>①打ち合わせ ②チャットやメール対応 ③資料作成</strong>の3つに限定。第1フェーズで<strong>最大9.9%</strong>、第2フェーズで<strong>最大13.2%</strong>の時間削減</dd>
+      <dt>需要の実証</dt><dd>第2フェーズは「募集当初は1,000名程度の応募だったが、クチコミで便利さが広がり3か月後には定員を上回った」。初心者研修（200名×10回）は募集と同時に満席</dd>
+      <dt>現場ユースケース</dt><dd><strong>佐賀水力センター土木建築グループ：宿直業務の体制表素案を条件提示で自動作成</strong>／<strong>土木建築部門：膨大な蓄積データからヒヤリハットの危険要因・キーワードを要約し、工事の注意ポイントを整理。SharePointで公開して全社に迅速展開し、属人的知見の組織的展開を実現</strong>／Copilot賞は「簡易ベンチマーク（各商品情報の収集とまとめ）」</dd>
+      <dt>定着施策</dt><dd>初心者向け動画を全従業員へ／Microsoftの支援による業務活用ノウハウ研修／<strong>「DX推進本部社員のCopilotをフル活用した1日」事例集を中堅編・管理職編・ベテラン編でシリーズ化</strong>／<strong>リバースメンタリング（若手がメンター・経営層がメンティー。Microsoft協力でメンター向けワークショップ）</strong>／Copilotチャレンジカップ83件応募／社内サイトはグループ会社も閲覧可</dd>
+      <dt>推進構造</dt><dd>経営層の方針明示（トップダウン）× 各支店DX推進チームによる現場勉強会（ボトムアップ）の二重構造</dd>
+      <dt>つまずき</dt><dd>ワークショップ後のアンケートで<strong>「操作方法は理解できたが日常業務での活用イメージがわかない」という声が数多く</strong>寄せられ、ユースケース集の作成で対応。「膨大なデータがさまざまなファイル形式で保存されており、より多くのファイル形式のサポートを期待」</dd>
+    </dl>
+    <div class="quote">現場の業務プロセス変革を実現するうえで、普段使っている Outlook や Excel などのオフィスアプリケーションや、社内で浸透している SharePoint Online や Teams を利用し生成AIを活用できるという点はアドバンテージ
+      <span class="who">— DX戦略グループ 川口舞氏<span class="cite">[3]</span></span></div>
+    <div class="quote">結果が出たことに加え、さまざまな会議で経営層が「Microsoft 365 Copilot を活用していこう」というメッセージを出したことと、現場の機運を高めるさまざまな施策との両輪により、全社展開がスムーズに決まった
+      <span class="who">— 共通システム改革グループ副長 竹本誠氏<span class="cite">[3]</span></span></div>
+    <div class="callout ok"><div class="t">貴社への転用ポイント（本書で最重視した事例）</div>
+    <ul style="margin:6px 0">
+      <li><strong>ヒヤリハットの要約と水平展開</strong>：空調メンテナンスの安全管理・作業前KYにそのまま置換可能。しかも「属人的知見の組織的展開」という言い方は、技能伝承の文脈で経営に説明しやすい</li>
+      <li><strong>宿直・当直の体制表素案</strong>：24時間対応体制を持つ貴社の管理業務に直結</li>
+      <li><strong>リバースメンタリング</strong>：現場の若手が経営層に教える構図は、現場発の機運づくりとして費用ゼロで実施できる</li>
+      <li><strong>「活用イメージがわかない」は必ず起きる</strong>と織り込み、最初から職種別の「1日の使い方」事例集を用意する</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">東京建物</span><span class="cat">不動産／ビル・設備部門あり</span><span class="hl">1年弱で約500体のエージェントを現場が内製</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2023年9月 Azure OpenAI Service＋Power Virtual Agentsで内製チャットボットを全社展開 → 2024年2月 DX推進部でM365 Copilot利用開始 → 2024年3月 Copilot Chat全社展開 → <strong>2024年5月 現場でのCopilot活用スタート</strong> → 2025年5月 全社展開完了</dd>
+      <dt>設計思想</dt><dd><strong>「教えすぎない・作り込みすぎない」</strong>。精度を追い求めて独自にツールを作り込むのではなく、確実に業務で使われるところから使う。AIモデルの進化に追随するため標準ツールの採用を優先</dd>
+      <dt>市民開発</dt><dd>1年弱で<strong>約500体のAIエージェント</strong>を事業部門社員が作成。<strong>複雑なCopilot Studioではなく、あえてシンプルなエージェントビルダーに限定</strong>することで現場の抵抗感を低減</dd>
+      <dt>エージェント例</dt><dd>賃貸マンション部門：マニュアル・資料の高速検索／<strong>ビル技術部門：過去議事録を読み込んだプロジェクト履歴追跡</strong>／人事部：FAQ業務効率化（後に全社公開へ）</dd>
+      <dt>統制</dt><dd>Microsoft Entra IDによるユーザーライセンス紐付けのアクセス権限管理で内部統制を実現。SharePoint Onlineの社内イントラネットで各部署がエージェントを公表</dd>
+      <dt>実績</dt><dd>月間アクティブ率 平均約80%（最高90%超）／7割以上が業務効率化に寄与と回答／Copilot Chat利用率 約60%</dd>
+      <dt>背景課題</dt><dd>「部署ごと・案件ごとに業務フローが異なり、データの個別管理による属人化」「構造化しにくいデータばかりを扱っている」（松原氏）＝紙資料が多く情報管理を統一しにくい</dd>
+      <dt>今後</dt><dd>Copilot Studioのマルチエージェント機能で業務プロセス自体の変革へ。広報室と共同で自社書式に基づくニュースリリース草案生成エージェントを開発・展開中</dd>
+    </dl>
+    <div class="quote">全社的なデータ基盤整備には大きな労力とコストを伴うが、生成AIが普及したことで「整備すればこんなアウトプットが得られる」というイメージが格段に持ちやすくなった
+      <span class="who">— DX推進部 主任 松原氏<span class="cite">[9]</span></span></div>
+    <div class="callout ok"><div class="t">貴社への転用ポイント（エージェント方針の直接の裏付け）</div>
+    <strong>「ビル技術部門が過去議事録を読み込んだプロジェクト履歴追跡エージェントを作った」</strong>という記述は、設備・技術系の現場社員が自力でエージェントを作れることの実証である。さらに<strong>「あえてエージェントビルダーに限定した」</strong>という判断は、貴社で既に検討している「作成は自由・公開は承認制」の運用と完全に整合する。「紙資料が多く構造化しにくいデータを扱う」という課題認識も貴社の図面・点検票と同型。</div>
+  </div>
+</div>
+
+<h3 id="s2-4">2.4 同規模（従業員1,000名前後）</h3>
+
+<div class="case">
+  <div class="hd"><span class="nm">OBC（オービックビジネスコンサルタント）</span><span class="cat">IT／1,115ライセンス</span><span class="hl">ROI 1.78 を自社で算出</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>部門ごとに検証メンバーを選定し<strong>50ユーザー</strong>で日常業務検証 → <strong>154ライセンス</strong>へ拡大し動画配信で全社講習 → 2025年度から<strong>新入社員104人全員</strong>に配置 → 2026年2月時点 <strong>1,115ライセンス</strong>。方針は「いきなり全社展開するのではなく、対象となる部署・メンバーを絞り込んで細かな実績を積み上げ、AIの認知度を高めていく」</dd>
+      <dt>ROI算定</dt><dd>過去6か月の支援価値 <strong>約5.75億円</strong>／同期間のライセンス費用 <strong>約3.22億円</strong> → <strong>ROI 1.78（178%）</strong></dd>
+      <dt>利用率</dt><dd>MAU <strong>90%前後</strong>を維持。長期間未利用のユーザーからはライセンスを回収（再貸与可）</dd>
+      <dt>会議品質への投資</dt><dd>Teams会議の議事録・要約が最も高評価（「もはや議事録作成のデファクトスタンダード」）。そのために<strong>会議室スピーカーを整備し、Microsoft認定スピーカーを導入、音声プロファイル登録で話者識別精度を向上</strong>させた</dd>
+      <dt>内製</dt><dd>Copilot Studioでサポート業務の既存サービスを<strong>約半年</strong>で内製移行。ナレッジ抽出をトピックとフロー処理で実装し、周辺機能はエージェントビルダーで開発 → <strong>既存ツール比で1/2程度の運用コスト削減</strong>。営業支援では商談客の企業情報・過去問い合わせ履歴・見積情報を瞬時に検索するAIエージェントを開発中</dd>
+      <dt>教育</dt><dd>動画配信による全社講習／Excel編・Word編・PowerPoint編のショート動画／Teams上に意見収集チャネル</dd>
+    </dl>
+    <div class="quote">AI開発の知見やノウハウはまったく持っておらず、社員の皆さんと同じ目線で取り組めたことは、AI利用促進、認知度向上を図るという意味で非常によかった
+      <span class="who">— 開発本部 ICTセンター 主任 矢向俊太郎氏<span class="cite">[2]</span></span></div>
+    <div class="callout ok"><div class="t">貴社への転用ポイント（規模がほぼ同一）</div>
+    <ul style="margin:6px 0">
+      <li><strong>会議室の音響環境への投資</strong>は本調査で唯一これだけが具体的に語られている実務ノウハウ。議事録精度は音声品質で決まるため、Copilotの評価そのものを左右する。会議室マイク・スピーカーの点検は低コストで効果が読みやすい</li>
+      <li><strong>ROIの示し方</strong>：同社は「支援価値 対 ライセンス費」という単純な二項比較で178%を提示している。複雑なモデルより経営に通りやすい</li>
+      <li><strong>新入社員全員に最初から配布</strong>し研修段階から教育＝AIネイティブ育成。貴社の新卒・中途研修に同じ設計を入れられる</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">SBテクノロジー</span><span class="cat">IT／1,100名</span><span class="hl">導入決定から2か月で全社・利用率92%</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2024年9月に導入決定、<strong>2か月後の11月に全社1,100人が利用開始</strong>。月間アクティブユーザー率 <strong>92%</strong></dd>
+      <dt>決定的施策</dt><dd>①<strong>賞金100万円の生成AI活用ビジネスコンテスト</strong>（応募490件以上）②<strong>営業部門の目標管理（MBO）にCopilot活用を必須項目化</strong> ③全社員参加必須の勉強会・初心者向け講座・個別フォローアップ ④<strong>Viva Insightsで高頻度ユーザーを特定してヒアリング</strong></dd>
+      <dt>指標</dt><dd>「時間削減ではなく<strong>時間の使い方の変化</strong>」を重視し、定性・定量の両面で測定</dd>
+      <dt>ユースケース</dt><dd>営業＝訪問前調査、資料準備（ナレッジ検索が最頻出）、商談準備（トークスクリプト作成）、提案書要約／技術＝GitHub Copilotによるコード提案／人事＝面談議事録から満足度抽出</dd>
+      <dt>前提条件</dt><dd>Microsoft 365 E5のセキュア環境とSharePoint Onlineでのデータ一元管理が、スムーズな導入の前提になったと明記</dd>
+    </dl>
+    <div class="callout"><div class="t">貴社への転用ポイント</div>
+    <strong>MBOへの組み込みは、本調査で確認できた施策のうち最も強い強制力を持つ。</strong>ただし全社一律で行うと形骸化しやすいため、まず1〜2部門（営業・サービス管理など成果が測りやすい部門）に限定するのが現実的。<strong>Viva Insightsで高頻度ユーザーを特定してヒアリングする</strong>手法は、事例集の材料を効率よく集める方法としてそのまま使える。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">JCB</span><span class="cat">金融／1,600→全社</span><span class="hl">週次Tips配信で利用率83%を維持</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2024年1月 440ライセンス先行（PoC）→ 6月 1,000 → 10月 1,600 → 2025年度 全社員（時給制契約社員を除く）</dd>
+      <dt>効果</dt><dd>PoC段階：300人中<strong>7割</strong>が情報収集時間の削減を実感、1人あたり平均<strong>5時間/月</strong>の削減見込み。本格導入後：ユースケーストップ5の合計で1人あたり平均<strong>約6時間/月</strong>。内訳例＝議事録・要約・内容把握 1.4時間/月、プログラムコード 13時間/月、メール要約 6.7回/月</dd>
+      <dt>利用率</dt><dd>月間利用率 <strong>半年間平均83%</strong>（2025年3月時点）</dd>
+      <dt>決定的施策</dt><dd><strong>週次Tips配信</strong>＝Teamsで業務に使えるプロンプトやユースケースを毎週配信。<strong>プロンプト共有機能</strong>により利用者が保存・再利用できる／勉強会動画の受講必須化／生成AI活用ガイドラインの<strong>確認小テスト</strong>／SharePoint掲示板に「生成AI社内活用コミュニティ」サイト／<strong>社長が月1回のマネージャー層会議でCopilot活用を推奨</strong>し社員ポータルで全社発信</dd>
+      <dt>段階定義</dt><dd>レベル1＝日常業務の効率化／レベル2＝組織内の個別業務への適用／レベル3＝お客様向けサービスへの適用</dd>
+    </dl>
+    <div class="quote">ポイントは、毎週Tipsがチャットで飛んでくるということです。「こんな使い方があるのか」という気づきが「使ってみよう」という動機付けになる
+      <span class="who">— システム本部システム企画部戦略グループ 前澤英亜氏<span class="cite">[7]</span></span></div>
+    <div class="callout"><div class="t">貴社への転用ポイント</div>
+    <strong>週次Tipsは、本調査で最も費用対効果が高い定着施策。</strong>1本あたり数分で作成でき、Teamsに流すだけで済む。第7章では、これを後述の<strong>「2クリックプロンプト」</strong><span class="cite">[32]</span>と組み合わせて、クリック1回で実行まで到達させる形を提案する。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">千代田区</span><span class="cat">自治体／約900ライセンス</span><span class="hl">継続利用意向 99%</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2024年8月 実証実験<strong>150名</strong>（〜11月）→ 翌年度<strong>300名</strong>へ拡大 → 2025年10月 全庁<strong>約900ライセンス</strong></dd>
+      <dt>効果</dt><dd>月平均<strong>約300時間</strong>の業務削減（1人あたり<strong>2時間</strong>）。調べ物・文書作成・議事録作成の効率化</dd>
+      <dt>推移</dt><dd>アクティブユーザー率 92%（2024/11）→ <strong>95%</strong>（2025/3）／「今後も使い続けたい」97% → <strong>99%</strong></dd>
+      <dt>定着施策</dt><dd>Microsoft 365 基本説明会2回／<strong>「なんでも相談会」を 8〜10月は毎週、11月は隔週、以降は月1回と段階的に減衰</strong>／「いいね選手権」で約20件のプロンプトを登録し優秀作を表彰（副区長賞、視点がいいね賞など）／SharePoint Onlineの事例集は構築2か月で40件近く収集</dd>
+      <dt>特徴的用途</dt><dd><strong>新人職員向けのチューター機能</strong>。「十分調べられたという自信で安心感が高まった」（松岡氏）</dd>
+    </dl>
+    <div class="callout"><div class="t">貴社への転用ポイント</div>
+    <strong>相談会の頻度を「毎週→隔週→月1」と計画的に減衰させた設計</strong>は、推進工数の見通しを立てるうえで実用的。貴社の90日計画にもこの減衰カーブを組み込む。「新人チューター」は、資格取得・技能習得が重い空調メンテナンス業の新人育成に転用できる。</div>
+  </div>
+</div>
+
+<h3 id="s2-5">2.5 エージェント内製の事例</h3>
+
+<div class="case">
+  <div class="hd"><span class="nm">SCSK</span><span class="cat">SIer／約7,000ライセンス</span><span class="hl">10余りの候補から3つに絞る</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>挙手制で関心の高いユーザーへ段階供与（3,000ライセンス）→ 2025年春 約7,000ライセンスへ</dd>
+      <dt>エージェント</dt><dd>約3か月で3つを開発。①<strong>提案書レビューエージェント</strong>（セルフレビュー／上長レビュー／壁打ち・アイデア整理の3段階構成。業務メンバーと上長双方の作業時間短縮と品質向上に貢献）②メンバー情報共有エージェント ③メンバー活動把握エージェント</dd>
+      <dt>進め方</dt><dd>複数部門が連携し、<strong>10余りのユースケースから3つを厳選</strong>。Microsoftからコンサルティング・トレーニング支援を受領。期待値と実際の成果のギャップを繰り返し調整</dd>
+      <dt>効果</dt><dd>「1人月業務で<strong>1.1人月</strong>のパフォーマンス」を潜在効果として想定</dd>
+      <dt>つまずき</dt><dd>業務プロセス自体の見直しが必要と判明／Teams会議・チャットデータを個々のタスクに紐付ける工夫が必須／一部エージェントは現場フィードバックで課題が浮き彫りに／IT に明るくないコーポレート部門での活用方法の模索が困難</dd>
+    </dl>
+    <div class="quote">全社展開を見据えると、高度なプロンプト作成スキルの習得は現実的ではなく、自律的に業務支援するエージェントに着目した
+      <span class="who">— クラウドサービス事業本部副本部長 佐藤利宏氏（要旨）<span class="cite">[12]</span></span></div>
+    <div class="quote">期待に応じた成果が出なければ使われなくなる。期待に近い出力を得るため、マイクロソフトと議論を重ねた
+      <span class="who">— クラウドサービス第一部課長 福田美貴氏<span class="cite">[12]</span></span></div>
+    <div class="callout warn"><div class="t">貴社への転用ポイント</div>
+    <strong>「全社員にプロンプト習得を求めるのは現実的でない」という判断は、現場技術者比率が高い貴社ではさらに強く当てはまる。</strong>したがって推進の主軸は「プロンプト教育」ではなく<strong>「良いプロンプトをエージェントとリンクに埋め込んで配る」</strong>ことになる。第7章の提案はこの前提に立つ。</div>
+  </div>
+</div>
+
+<h3 id="s2-6">2.6 部門単位・中堅中小の実践</h3>
+
+<div class="case">
+  <div class="hd"><span class="nm">ソフトクリエイト</span><span class="cat">IT／営業部門</span><span class="hl">1人90分/日 削減の内訳が公開されている</span></div>
+  <div class="bd">
+    <dl>
+      <dt>内訳</dt><dd>①会議の事前準備 <strong>30分</strong>（公知情報から業界動向・想定課題を整理、SFA連携で直近の取引・日報を要約）②会議後の情報集約 <strong>30分</strong>（Teams商談レコーディングを<strong>「背景／目的／手段／達成基準」に構造化</strong>し、認識ズレをAIが洗い出す）③提案作成 <strong>30分</strong>（提案書添削エージェントが抜け漏れ・曖昧表現・論点ズレを指摘）＝合計90分。5名体制なら1日450分＝<strong>1人日分の稼働に相当</strong></dd>
+      <dt>定着施策</dt><dd>プロンプト雛形とユースケースを整備して「すぐ使える環境」を用意／<strong>隔週の会議体で成果共有とOJT</strong>（全メンバーが各アウトプットを見ることで若手の成長が加速）／Teams内にユースケース紹介チャネルを設置し良い事例を選出・表彰</dd>
+      <dt>効果</dt><dd>「残業時間が大幅に減り、19時半には無人に」「反復的にCopilotを使うとメンバーの品質がボトムアップ」</dd>
+    </dl>
+    <div class="callout"><div class="t">貴社への転用ポイント</div>
+    <strong>「商談の録画を、背景／目的／手段／達成基準の4項目に構造化して認識ズレを洗い出す」</strong>という使い方は、空調設備の更新提案・改修見積の合意形成にそのまま置き換えられる。顧客との認識齟齬による手戻りはメンテナンス業の典型的な損失要因であり、効果が説明しやすい。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">学情</span><span class="cat">人材・東証プライム</span><span class="hl">3か月で5,004時間・1,305万円削減</span></div>
+  <div class="bd">
+    <dl>
+      <dt>研修設計</dt><dd>2025年2月から3か月・<strong>6回に分割</strong>、各回<strong>200〜250名</strong>。基本（プロンプトの概念）から実務ユースケースまで。Teams、Outlookなどアプリ別に教育</dd>
+      <dt>支援ツール</dt><dd>ユーザーヒアリングを実施したうえで、<strong>コピー＆ペーストで使えるプロンプト集</strong>と<strong>部門別ユースケース集</strong>を作成</dd>
+      <dt>新入社員</dt><dd>業務開始前研修にハンズオントレーニングを組込</dd>
+      <dt>実績</dt><dd>アクティブユーザー率 <strong>100%</strong>（全社員が何らかの用途で利用）／2025年2〜4月の3か月で <strong>5,004時間</strong>削減・<strong>1,305万円</strong>のコスト削減</dd>
+      <dt>採用理由</dt><dd>「入力データが社外に出ず、学習に生かされない点は大きな安心材料でした」（印牧氏）</dd>
+    </dl>
+    <div class="quote">これまで1〜2時間かかっていた業務が5分で済むように
+      <span class="who">— DX・マーケティング戦略部 石川雄介氏<span class="cite">[14]</span></span></div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">朝日新聞社</span><span class="cat">メディア／ほぼ全部署</span><span class="hl">データ保管ルールの不備を課題として公言</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2024年8〜12月 検証約300名 → 2025年5月 一部を除くほぼすべての部署へ。当初は慎重だったが、ResearcherとAnalyst機能の実装を機に全社展開へ方針転換</dd>
+      <dt>効果</dt><dd>業務削減時間は<strong>平均週2時間、最大で週20時間</strong>／実績ありユーザーが<strong>9割超</strong>／常時数百人が同時利用</dd>
+      <dt>体制</dt><dd>社長がトップを務める<strong>AI委員会</strong>（2025年4月発足）、AI利活用部会、AIエバンジェリスト育成、常務執行役員が舵取り</dd>
+      <dt>課題（重要）</dt><dd><strong>データ保管ルールがAIに適した設計になっておらず、統一された保管ルールがないため検索性・再利用性に課題</strong>。ただし改善機運は高まっている</dd>
+    </dl>
+    <div class="callout warn"><div class="t">貴社への転用ポイント</div>
+    <strong>これは貴社の Box 全社集約と正面から重なる論点。</strong>Copilotが社内データを参照できるかどうかは、保管場所とアクセス権の設計で決まる。日本製鉄が「SharePoint Onlineに集約済みだったので新たな保管場所も権限設計も不要ですぐ使える環境が整っていた」<span class="cite">[4]</span>と述べているのと対をなす。<strong>「どこに置くか」の決定がCopilotの効き方の上限を決める</strong>。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">住友商事</span><span class="cat">商社／8,800ライセンス</span><span class="hl">「使わない人たちにこそ使ってもらう」</span></div>
+  <div class="bd">
+    <dl>
+      <dt>展開</dt><dd>2023年9月 EAP 300ライセンス（海外ヘッドクォーター100、経営層・IT戦略委員会など200）でアンケート満足が7割 → 2024年4月 <strong>同社と海外ヘッドクォーターの全従業員・派遣スタッフに8,800ライセンス</strong></dd>
+      <dt>体制</dt><dd>2023年5月に生成AI実装支援組織<strong>「SC-Ai Hub」</strong>を設立。IT企画推進部・法務部・DX専門集団・システムインテグレーターが連携</dd>
+      <dt>定着施策</dt><dd><strong>ポスター掲示、社内食堂での動画放映</strong>／メルマガ配信と利活用セミナー／<strong>プロンプトテンプレートの全社展開</strong>／各SBUにアンバサダー配置</dd>
+      <dt>測定</dt><dd>8,800人へのアンケートと、<strong>Viva InsightsでWeb会議数やOfficeアプリ利用時間の削減</strong>を測定する方針</dd>
+    </dl>
+    <div class="callout"><div class="t">貴社への転用ポイント</div>
+    <strong>「社内食堂での動画放映・ポスター掲示」</strong>は、PCの前に長時間座らない現場従業員にリーチする数少ない手段。貴社では営業所・事業所の休憩室、朝礼、作業車の配車場などが同じ役割を果たす。デジタル施策だけでは現場に届かないという前提が要る。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">ユーザーサイド</span><span class="cat">IT／中堅・部門起点</span><span class="hl">月10時間の残業削減</span></div>
+  <div class="bd">
+    <dl>
+      <dt>用途</dt><dd>Excel＝レポート作成の自動化、マクロ生成、Power BIダッシュボード（初回約1か月で4つ完成）／メール・文書＝大量メールの要約とリスト化、Wordでの叩き台自動生成、製品比較資料の初版／会議＝Teams録画から議事録とアクションリストを自動生成</dd>
+      <dt>効果</dt><dd>月<strong>10時間</strong>の残業時間削減</dd>
+      <dt>教訓</dt><dd>「<strong>スモールスタートが重要</strong>」。個人の業務効率化から始めて徐々に他部署へ展開</dd>
+    </dl>
+  </div>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3">3. 海外事例（フィールドサービス・現場業務中心）</h2>
+<p class="small">貴社と業態が近い「設備・保守・フィールドサービス」の事例は国内よりも海外に厚い。ここではとくに空調メンテナンス業への転用可能性が高いものを先に置く。</p>
+
+<div class="case">
+  <div class="hd"><span class="nm">Siemens Smart Infrastructure</span><span class="cat">ビル設備・フィールドサービス</span><span class="hl">最も近い業態のリファレンス</span></div>
+  <div class="bd">
+    <dl>
+      <dt>対象</dt><dd>Buildings Business Unit の<strong>フィールドサービス技術者 10,000人超</strong></dd>
+      <dt>課題</dt><dd><strong>年間140万件以上の作業報告書</strong>で品質にばらつきがあり、技術者の手動入力負担が大きく、顧客への報告内容に一貫性がなかった</dd>
+      <dt>実装</dt><dd>Microsoft Copilot for Dynamics 365 を用いたカスタムアプリを開発。<strong>AIが作業報告書を自動生成</strong>し、技術者の手作業入力を最小化。明確で一貫性のある顧客向け作業報告書を作成</dd>
+      <dt>効果</dt><dd>「AIが生成する報告書が全体の品質を標準化している」と報告。ワークフローの効率化、顧客コミュニケーションの強化、従業員満足度の向上を見込む</dd>
+      <dt>進め方</dt><dd>①少数の技術者とパイロット ②フィードバックを反映し<strong>6か月で開発完了</strong> ③<strong>40名規模の拡大パイロット</strong> ④2024年末までにロールアウト完了予定</dd>
+    </dl>
+    <div class="quote">Service is an intangible product.（サービスは形のない製品である）— だからこそ適切な顧客向け作業報告書を確実に用意することが事業全体にとって決定的に重要である
+      <span class="who">— 米国 Smart Infrastructure Service Excellence 責任者 Matthew Hashenberger 氏（前半は原文引用）<span class="cite">[17]</span></span></div>
+    <div class="callout ok"><div class="t">貴社への転用ポイント（本章の中心）</div>
+    <strong>「サービス業の商品は形がない。だから作業報告書が商品そのものである」</strong>という論理は、空調メンテナンス業の経営説明にそのまま使える最も強い一文。点検報告書・作業完了報告書の品質を標準化することは、単なる事務効率化ではなく<strong>提供品質そのものの向上</strong>だと位置づけられる。<br>
+    なお同社は Dynamics 365 Field Service を基盤にしているため、貴社がDynamicsを持たない場合は<strong>「M365 Copilot＋SharePointの過去報告書＋Wordテンプレート」で同等の効果を狙う</strong>形に読み替える必要がある（第7章 UC-02 参照）。</div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="hd"><span class="nm">Intralox</span><span class="cat">産業機器・サービス／年間4万件のサービスコール</span></div>
+  <div class="bd">
+    <dl>
+      <dt>規模</dt><dd>従業員1,000〜9,999名、サービスチーム約<strong>300名</strong>、<strong>年間約40,000件のサービスコール</strong>、100か国超・18言語に対応</dd>
+      <dt>課題</dt><dd>初期相談・カスタム設計・据付・保守・修理まで幅広く、メール・メモ・トラブルシューティング手順といった膨大なデータから効率的に情報を抽出する必要があった。「サービスセンターとフィールド技術者には調べる時間が多くない」</dd>
+      <dt>用途</dt><dd>カスタマーサービス＝ケースサマリー生成による顧客状況の素早い把握、会話サマリーの自動作成／フィールドサービス＝<strong>作業指示書サマリーの生成</strong>、複数言語でのケース表示・更新／営業＝顧客メールの要約と返信案作成（Outlook と Dynamics 365 の統合）</dd>
+      <dt>効果</dt><dd>サービスコール後の作業指示サマリーが現地作業の全体像を明確にし、遠隔のサービス担当と技術者のリアルタイムのトラブルシューティングを支援。定量値は非公開だが、情報アクセス向上・非効率削減・時間節約・顧客満足度向上を報告</dd>
+    </dl>
+    <div class="quote">私たちにとって最大の資産は情報であり、Copilotはそれへのアクセス、分析、対応を強化する
+      <span class="who">— グローバルアカウントチームリーダー Fernando Silva 氏（要旨）<span class="cite">[18]</span></span></div>
+  </div>
+</div>
+
+<h3>3.1 定量成果が公開されている海外事例（抜粋）</h3>
+<p class="small">Microsoft Cloud Blog「1,000を超える顧客変革事例」<span class="cite">[20]</span>より、現場作業・製造・保守・サービスに関わるものを抽出。<span class="b b-1">一次情報</span></p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">企業</th><th style="width:120px">領域</th><th style="width:210px">公開されている成果</th><th>貴社での対応業務</th></tr></thead>
+<tbody>
+<tr><td><strong>Eaton</strong></td><td>電力機器製造</td><td><strong>標準手順書の作成時間を1時間 → 10分</strong></td><td>作業手順書・SOP・点検要領書の改訂</td></tr>
+<tr><td><strong>Honeywell</strong></td><td>ビル・産業制御</td><td>従業員が<strong>週92分（年間74時間）節約</strong></td><td>設備制御・保守を扱う同業態。1人あたり効果の目安として使える</td></tr>
+<tr><td><strong>Volvo Group</strong></td><td>商用車</td><td><strong>10,000時間以上の手作業を削減</strong></td><td>間接業務・書類処理の総量削減</td></tr>
+<tr><td><strong>Toshiba</strong></td><td>総合電機</td><td>従業員あたり<strong>月5.6時間</strong>の節約</td><td>日系大手の実測値として社内説明に使いやすい</td></tr>
+<tr><td><strong>Sandvik</strong></td><td>産業機械</td><td>生産性を<strong>最大30%向上</strong></td><td>—</td></tr>
+<tr><td><strong>EchoStar Hughes</strong></td><td>通信インフラ</td><td><strong>35,000時間</strong>の作業削減見込み、生産性<strong>25%以上</strong>向上</td><td>—</td></tr>
+<tr><td><strong>Hiscox</strong></td><td>保険</td><td><strong>クレーム処理を1時間 → 10分</strong></td><td>クレーム・不具合申告の一次対応</td></tr>
+<tr><td><strong>Markerstudy Group</strong></td><td>保険</td><td>請求処理で1件あたり4分節約＝<strong>年56,000時間</strong>相当</td><td>「1件あたり数分 × 件数」で全社効果を出す算定手法として有用</td></tr>
+<tr><td><strong>Axon Enterprise</strong></td><td>公共安全</td><td>報告書作成時間を<strong>82%削減</strong></td><td>点検報告書・作業報告書の作成</td></tr>
+<tr><td><strong>Ramp</strong></td><td>フィンテック</td><td><strong>30,000時間</strong>の手作業削減（月40万請求書・500万レシート処理）</td><td>請求・経費処理</td></tr>
+<tr><td><strong>Vixxo</strong><span class="cite">[19]</span></td><td>設備管理サービス</td><td>Dynamics 365 Field Service の Copilot でフィールドワーカーの目標達成を支援（定量値非公開）</td><td>設備管理サービス業の同業リファレンス</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">この表の使い方の注意</div>
+いずれも各社の自己申告であり、算定根拠・母集団・期間は公開されていない。<strong>「他社がこの数字なら自社も同じ」と外挿してはいけない。</strong>本書では「効果の桁感と、どの業務で効くか」を掴む目的でのみ使用し、貴社のROI試算（7.8節）は事例の中央値ではなく<strong>保守的な下限値</strong>を起点に組んでいる。
+</div>
+
+<h3>3.2 Microsoft自身の調査データ（Work Trend Index 2026）</h3>
+<p class="small">調査対象20,000名・10市場（日本を含む）・2026年2月18日〜4月7日実施。あわせて100,000件超のCopilotチャットと、匿名化されたMicrosoft 365の生産性シグナルを分析<span class="cite">[23][24]</span>。<span class="b b-1">一次情報</span></p>
+
+<div class="two">
+<div class="card">
+<h4>組織が効果を左右する</h4>
+<ul style="margin:6px 0">
+<li>AI活用の成果に対する寄与は <strong>組織要因67% 対 個人要因32%</strong>（文化・マネジャー支援・人材慣行が、個人のマインドや行動の2倍以上効く）</li>
+<li>最も強い相関要因は<strong>「AI文化」</strong>で、次点の2.5倍のシグナル強度</li>
+<li>マネジャーが実験できる環境をつくると、AI対応度が<strong>20ポイント上昇</strong>、信頼は<strong>1.4倍</strong></li>
+<li>「経営陣がAIについて明確で一貫した方針を示している」と認識するのは<strong>約4分の1（26%）</strong>にとどまる</li>
+</ul>
+</div>
+<div class="card">
+<h4>先進企業と平均企業の行動差</h4>
+<ul style="margin:6px 0">
+<li>マネジャー自身が<strong>公然とAIを使う</strong>：85% 対 64%</li>
+<li>AIの<strong>品質基準を設定</strong>している：83% 対 57%</li>
+<li>実験できる環境をつくっている：84% 対 61%</li>
+<li>ワークフローの再設計を奨励：87% 対 61%</li>
+<li><strong>成果が出なくても再設計の試み自体を評価</strong>：26% 対 11%</li>
+</ul>
+</div>
+</div>
+
+<div class="card">
+<h4>使われ方の内訳と「変革のパラドックス」</h4>
+<ul style="margin:6px 0">
+<li>Copilotの会話の内訳＝<strong>認知作業（分析・問題解決・思考）49%</strong>／人との協働19%／アウトプット作成17%／情報検索15%。<strong>単なる文章生成ツールではなく「考える作業」の支援に使われている</strong>のが実態</li>
+<li>AI利用者の<strong>66%</strong>が「高価値業務に費やす時間が増えた」、<strong>58%</strong>が「1年前には不可能だった成果物を生産している」（先進層では80%）</li>
+<li><strong>変革のパラドックス</strong>：65%が「AIに適応しないと後れを取る」と懸念する一方、45%が「現在の目標に注力するほうが安全」と感じている。<strong>AIによる業務再設計が評価・報酬に結びついている人は13%のみ</strong></li>
+<li>Microsoft 365上のアクティブなエージェント数は前年比<strong>15倍</strong>（大企業では18倍）</li>
+</ul>
+</div>
+
+<div class="callout ok">
+<div class="t">この調査から貴社が採るべき示唆</div>
+<strong>「使う人の意識を変える」より「組織の仕組みを変える」ほうが2倍効く。</strong>したがって推進の主戦場は、社員教育よりも ①経営の一貫したメッセージ ②管理職自身の利用 ③品質基準の明文化 ④試行を評価する仕組み にある。とくに<strong>「AIで業務を作り替えた人が評価されない」という状態は、努力を無効化する最大の要因</strong>である点は、人事制度側への提起として本書7.2で扱う。
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4">4. 横断分析</h2>
+
+<h3 id="s4-1">4.1 展開パターンの型</h3>
+<p>16件の国内事例は、規模を問わずほぼ同一の型をとっている。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:38px">段</th><th style="width:130px">フェーズ</th><th style="width:120px">典型的な規模</th><th style="width:110px">期間</th><th>この段でやっていること</th></tr></thead>
+<tbody>
+<tr><td>①</td><td>先行検証（PoC）</td><td><strong>300名前後</strong>（九電400／日鉄300／デンソー300／三井物産300／住友商事300／朝日300／OBC 50）</td><td>3〜4か月</td><td>リスク検証、測定項目の確定、抵抗感の把握。<strong>ここで数値を取らないと次の意思決定ができない</strong></td></tr>
+<tr><td>②</td><td>拡大トライアル</td><td>1,400〜6,000名</td><td>6〜12か月</td><td>部門横断で用途を発掘、事例集の材料収集、セキュリティ・権限の実地検証</td></tr>
+<tr><td>③</td><td>全社展開</td><td>全従業員（派遣・契約社員の扱いを明示）</td><td>—</td><td>業務ルール化、コミュニティ運営、測定の定常化</td></tr>
+<tr><td>④</td><td>エージェント／業務変革</td><td>—</td><td>展開後6〜12か月</td><td>部門特化エージェント、業務プロセス自体の再設計</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout">
+<div class="t">貴社の現在地</div>
+貴社は<strong>すでに③（全社配布）が完了している</strong>。したがって①②を巻き戻す必要はないが、<strong>①で本来取るはずだった「測定項目の確定」と「効果の実測値」を持たないまま③に到達している</strong>可能性が高い。第7章では、これを<strong>「全社配布済みのまま、代表部門で30日の実測を後追いで行う」</strong>形で補う設計にしている。
+</div>
+
+<h3 id="s4-2">4.2 利用率（MAU）の実態と、置くべき目標値</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:190px">出典</th><th style="width:130px">利用率</th><th>条件・注記</th></tr></thead>
+<tbody>
+<tr><td>三井物産<span class="cite">[6]</span></td><td><strong>96〜100%</strong></td><td>月間稼働率。約5,000ユーザー。個別相談会を延べ120回実施した後の数値</td></tr>
+<tr><td>学情<span class="cite">[14]</span></td><td><strong>100%</strong></td><td>アクティブユーザー率。全社員が何らかの用途で利用。6回の全社研修後</td></tr>
+<tr><td>千代田区<span class="cite">[13]</span></td><td><strong>92% → 95%</strong></td><td>実証150名 → 300名の段階。母集団が選抜メンバーである点に注意</td></tr>
+<tr><td>SBテクノロジー<span class="cite">[10]</span></td><td><strong>92%</strong></td><td>全社1,100名。MBO必須化とコンテストの併用</td></tr>
+<tr><td>NTTドコモ<span class="cite">[1]</span></td><td><strong>90%</strong></td><td>26,700ライセンス配備の1か月後。うち約12,000が新規利用者</td></tr>
+<tr><td>OBC<span class="cite">[2]</span></td><td><strong>90%前後</strong></td><td>1,115ライセンス。長期未利用者からのライセンス回収ルールあり</td></tr>
+<tr><td>朝日新聞社<span class="cite">[8]</span></td><td><strong>9割超</strong></td><td>「実績ありユーザー」の割合</td></tr>
+<tr><td>JCB<span class="cite">[7]</span></td><td><strong>83%</strong></td><td>月間利用率の半年間平均。週次Tips配信を継続</td></tr>
+<tr><td>東京建物<span class="cite">[9]</span></td><td><strong>約80%</strong>（最高90%超）</td><td>月間アクティブ率の平均。Copilot Chat単体の利用率は約60%</td></tr>
+<tr style="background:#fdf5e8"><td><strong>業界全体の推計</strong><span class="cite">[38]</span> <span class="b b-2">二次情報</span></td><td><strong>週次20〜30%</strong></td><td>有償シート全体に対する週次アクティブ率とされる集計。<strong>公式事例に載る企業は上位の成功例であり、平均ではない</strong>ことを示す重要な対照</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">読み違えてはいけない点</div>
+<strong>公式事例に登場する80〜100%は「平均」ではなく「施策をやり切った企業の値」である。</strong>何もしなければ週次20〜30%に落ち着くのが実勢とみられる。したがって「配ったのに使われない」は失敗ではなく<strong>デフォルトの状態</strong>であり、施策の有無が結果を決める。逆にいえば、<strong>MAUは施策で動かせる数少ないKPI</strong>である。<br>
+<span class="b b-4">当方試算</span> 貴社の目標設定案：<strong>3か月後 50% → 6か月後 70% → 12か月後 85%</strong>（事例中央値の下限に置き、達成可能性を優先）。
+</div>
+
+<h3 id="s4-3">4.3 効果の相場観</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">計測単位</th><th style="width:130px">値</th><th style="width:140px">出典</th><th>算定方法の注記</th></tr></thead>
+<tbody>
+<tr><td rowspan="6">1人あたり月間削減時間</td><td><strong>12時間</strong></td><td>デンソー<span class="cite">[5]</span></td><td>先行利用300人。アンケートによる自己申告</td></tr>
+<tr><td><strong>9時間</strong></td><td>Forrester TEI<span class="cite">[21]</span></td><td>複合組織モデル。うち<strong>50%のみを実効的な時間回収</strong>として計上</td></tr>
+<tr><td><strong>約8.7時間</strong>（週2h換算）</td><td>朝日新聞社<span class="cite">[8]</span></td><td>平均。最大は週20時間</td></tr>
+<tr><td><strong>約6時間</strong></td><td>JCB<span class="cite">[7]</span></td><td>ユースケーストップ5の合計。用途別の内訳を公開</td></tr>
+<tr><td><strong>5.6時間</strong></td><td>Toshiba<span class="cite">[20]</span></td><td>従業員あたり</td></tr>
+<tr><td><strong>2時間</strong></td><td>千代田区<span class="cite">[13]</span></td><td>月平均約300時間 ÷ 150名。<strong>本調査で確認できた最も保守的な値</strong></td></tr>
+<tr><td>業務時間に占める削減率</td><td><strong>9.9% → 13.2%</strong></td><td>九州電力<span class="cite">[3]</span></td><td>打合せ・メール・資料作成の3項目に限定した測定。PoC第1→第2フェーズ</td></tr>
+<tr><td>特定業務の短縮</td><td><strong>1時間 → 10分（83%減）</strong></td><td>Eaton／Hiscox<span class="cite">[20]</span></td><td>手順書作成／クレーム処理</td></tr>
+<tr><td>報告書作成</td><td><strong>82%削減</strong></td><td>Axon<span class="cite">[20]</span></td><td>—</td></tr>
+<tr><td>営業1人あたり</td><td><strong>90分/日</strong></td><td>ソフトクリエイト<span class="cite">[15]</span></td><td>3工程 各30分の積み上げ。部門長自身の実測</td></tr>
+<tr><td>金額換算</td><td><strong>3か月で1,305万円</strong></td><td>学情<span class="cite">[14]</span></td><td>5,004時間 × 時間単価（単価は非公開）</td></tr>
+<tr><td>ROI</td><td><strong>1.78（178%）</strong></td><td>OBC<span class="cite">[2]</span></td><td>6か月の支援価値 5.75億円 ÷ ライセンス費 3.22億円</td></tr>
+<tr><td>ROI（第三者調査）</td><td><strong>116%</strong>／回収10か月</td><td>Forrester TEI<span class="cite">[21]</span></td><td>25,000名・3年で40%展開の複合組織。営業効果を含む</td></tr>
+<tr><td>ROI（中小企業）</td><td><strong>132〜353%</strong></td><td>Forrester／Microsoft<span class="cite">[22]</span></td><td>3年間</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout">
+<div class="t">相場観の要約</div>
+<strong>1人あたり月2〜12時間、中央値は6時間前後。</strong>「月2時間」は自治体の全職員平均という最も厳しい条件下の値であり、<strong>下限として使うのが安全</strong>。貴社のROI試算（7.8節）はこの下限側を基準に置いている。
+</div>
+
+<h3 id="s4-4">4.4 成功要因15（事例からの抽出）</h3>
+<p class="small">複数事例に共通して現れた施策を、実施コストと効果の観点で整理した。「◎＝複数社で効果が明示」「○＝単独社で効果が明示」</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:26px">#</th><th style="width:160px">施策</th><th style="width:38px">評価</th><th style="width:70px">コスト</th><th style="width:200px">実施企業</th><th>要点</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>業務ルールへの組込み</strong></td><td>◎</td><td>ゼロ</td><td>NTTドコモ／SBテクノロジー</td><td>「議事録はCopilot」「提出前に一次レビュー」を推奨でなく前提にする。MBO必須化はさらに強い</td></tr>
+<tr><td>2</td><td><strong>週次Tips配信</strong></td><td>◎</td><td>極小</td><td>JCB／デンソー</td><td>Teamsで毎週1本。プロンプト共有機能で保存・再利用させる</td></tr>
+<tr><td>3</td><td><strong>職種別ユースケース集</strong></td><td>◎</td><td>小</td><td>九電／デンソー／学情／千代田区</td><td>「操作は分かるが自分の仕事での使い道が分からない」を潰す唯一の手段</td></tr>
+<tr><td>4</td><td><strong>コンテスト・表彰</strong></td><td>◎</td><td>小〜中</td><td>SBテクノロジー（賞金100万・490件）／日本製鉄／九電（83件）／千代田区／ソフトクリエイト</td><td>用途の発掘と事例収集を同時に行える。賞金は必須ではない（副区長賞など名誉賞でも機能）</td></tr>
+<tr><td>5</td><td><strong>経営トップの反復メッセージ</strong></td><td>◎</td><td>ゼロ</td><td>JCB（社長が月1回）／九電／朝日（社長がAI委員長）／住友商事</td><td>WTI 2026でも「経営の一貫した方針」を認識する社員は26%のみ＝実行余地が大きい</td></tr>
+<tr><td>6</td><td><strong>相談会（減衰設計）</strong></td><td>◎</td><td>中</td><td>三井物産（週1・延べ120回）／千代田区（毎週→隔週→月1）</td><td>初期に厚く、計画的に薄くする。工数の見通しが立つ</td></tr>
+<tr><td>7</td><td><strong>コピペ可能なプロンプト集</strong></td><td>◎</td><td>小</td><td>デンソー／学情／住友商事／日本製鉄</td><td>プロンプトと回答例をセットで配る。学習させず「使わせる」</td></tr>
+<tr><td>8</td><td>リバースメンタリング</td><td>○</td><td>小</td><td>九電</td><td>若手がメンター、経営層がメンティー。ライセンス未保有の経営層から「自分も使いたい」の声</td></tr>
+<tr><td>9</td><td>ユーザー自身による発表会</td><td>○</td><td>小</td><td>デンソー（ユーザー会）／ソフトクリエイト（隔週）</td><td>IT部門からの発信では共感が得られないという反省から</td></tr>
+<tr><td>10</td><td>ライセンス回収ルール</td><td>○</td><td>ゼロ</td><td>日本製鉄（30日）／OBC（長期未利用）</td><td>希少性の演出と再配分。<strong>全社配布済みの貴社では意味が変わる</strong>（7.2節で扱う）</td></tr>
+<tr><td>11</td><td>新入社員への初期配布＋研修組込</td><td>○</td><td>小</td><td>OBC（104名全員）／学情（業務開始前研修）</td><td>AIネイティブ育成。抵抗感がゼロの層から広げる</td></tr>
+<tr><td>12</td><td><strong>会議室の音響環境整備</strong></td><td>○</td><td>中</td><td>OBC</td><td>認定スピーカー導入と音声プロファイル登録で話者識別精度を改善。<strong>議事録の評価はここで決まる</strong></td></tr>
+<tr><td>13</td><td>高頻度ユーザーの特定とヒアリング</td><td>○</td><td>小</td><td>SBテクノロジー（Viva Insights）</td><td>事例集の材料を効率よく集める</td></tr>
+<tr><td>14</td><td>非デジタル媒体での告知</td><td>○</td><td>小</td><td>住友商事（社内食堂の動画・ポスター）</td><td><strong>PCの前にいない従業員に届く数少ない手段</strong></td></tr>
+<tr><td>15</td><td>専任の推進組織</td><td>○</td><td>大</td><td>住友商事（SC-Ai Hub）／朝日（AI委員会）／ドコモ（2部門連携）</td><td>法務・IT・事業部門の合同体。上場企業では統制説明も兼ねられる</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s4-5">4.5 つまずきの実態（事例が明かした失敗側）</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:180px">つまずき</th><th style="width:120px">発生企業</th><th>内容と対処</th></tr></thead>
+<tbody>
+<tr><td><strong>「操作は分かるが自分の業務での使い道が分からない」</strong></td><td>九州電力<span class="cite">[3]</span></td><td>ワークショップ後のアンケートで<strong>この声が数多く</strong>寄せられた。対処＝職種別・階層別の「フル活用した1日」事例集を作成</td></tr>
+<tr><td><strong>「この精度なら自分でやりたい」という専門職の抵抗</strong></td><td>三井物産<span class="cite">[6]</span></td><td>仕事に誇りを持つ従業員ほど強く出る。対処＝用途を「たたき台」「検索代替」に限定し、意識改革と基礎力養成に注力</td></tr>
+<tr><td><strong>データ保管ルールがAIに適していない</strong></td><td>朝日新聞社<span class="cite">[8]</span></td><td>統一保管ルールがなく検索性・再利用性に課題。<strong>対処が未完了のまま全社展開に踏み切っている</strong></td></tr>
+<tr><td><strong>更新チャネルの制約</strong></td><td>日本製鉄<span class="cite">[4]</span></td><td>自製VBAの都合で半期チャネルだったが、Copilotは月次チャネルが必要。300名時はPC2台貸与で凌ぎ、4,400名では不可能に。リスク説明＋戻し手順整備で移行し、以後トラブル報告ゼロ</td></tr>
+<tr><td><strong>部門間の利用率格差</strong></td><td>デンソー<span class="cite">[5]</span></td><td>200以上の部門で差が発生。IT部門の発信だけでは共感が得られず、ユーザー発信が必要と認識</td></tr>
+<tr><td><strong>AIの率直な指摘への戸惑い</strong></td><td>NTTドコモ<span class="cite">[1]</span></td><td>レビューで率直な指摘が返ることへの初期抵抗。<strong>AIを「試行錯誤の相手」と再定義</strong>して心理的ハードルを下げた</td></tr>
+<tr><td><strong>業務プロセス自体の見直しが必要になる</strong></td><td>SCSK<span class="cite">[12]</span></td><td>エージェント化の過程で判明。Teams会議・チャットのデータをタスクに紐付ける工夫が必須</td></tr>
+<tr><td><strong>Word／PowerPointの自動生成は期待ほどではない</strong></td><td>実務者ブログ<span class="cite">[34]</span> <span class="b b-3">体験談</span></td><td>半年使用の率直な評価として「おしい…という印象」。一方でTeams会議の文字起こし・要約は「必須レベル」。<strong>横断検索も出番は少なめで、日頃からの情報整理が前提</strong>と述べている</td></tr>
+<tr><td><strong>複数人で書く文書は出力が不統一になる</strong></td><td>内田洋行<span class="cite">[35]</span> <span class="b b-3">体験談</span></td><td>報告書を複数人が異なる内容で書くと、同じ指示でも人によって出力にばらつき。<strong>「AIに完全に任せよう」から「Copilotを使いこなす努力が必要」へと理解が転換</strong>したと記載。学習設計は「理解→実践→習慣化」の3段階</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout ng">
+<div class="t">最も注意すべきパターン</div>
+<strong>「ライセンスは行き渡っているが実利用者が一部にとどまる」</strong>状態は、外部に公開されている失敗事例が少ないだけで、業界推計（週次20〜30%<span class="cite">[38]</span>）から見ればむしろ多数派とみられる。貴社は全社配布済みであるため、<strong>この状態に既に入っていないかを最初に測る</strong>ことが第一の作業になる（7.5節 Phase 0）。
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5">5. Microsoft公式の導入方法論</h2>
+<p class="small">事例は「何をしたか」を示すが、再現するには方法論が要る。ここは Microsoft が公式に提供している枠組みを整理した。<span class="b b-1">一次情報</span></p>
+
+<h3>5.1 導入フェーズ（公式5段階）</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:38px">段</th><th style="width:150px">日本語ページ<span class="cite">[30]</span></th><th style="width:110px">英語ページ<span class="cite">[25]</span></th><th>この段でやること（公式記載）</th><th style="width:200px">貴社の状況</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>準備する</td><td>Plan</td><td>AI対応準備。<strong>コンテンツ管理ポリシー、ライセンス割り当て、AI評議会の設立</strong></td><td>ライセンス割当は完了。<strong>コンテンツ管理ポリシー（Box集約・ラベル）とAI評議会は未整備</strong></td></tr>
+<tr><td>2</td><td>オンボーディングとエンゲージメント</td><td>Implement / Adopt</td><td>利用とエンゲージメントを加速させるコミュニティ構築</td><td>着手余地が最も大きい</td></tr>
+<tr><td>3</td><td>インパクトの実現</td><td>Manage</td><td>進行状況とビジネス成果を追跡</td><td>測定基盤（6章）が未設定</td></tr>
+<tr><td>4</td><td>強化と最適化</td><td>Improve</td><td>カスタマイズとエージェント導入</td><td>Copilot Studio／エージェント方針は既に検討中</td></tr>
+<tr><td>5</td><td>継続的改善</td><td>—</td><td>テスト、革新、変化を通じた最適化</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">見落としやすい点</div>
+公式フェーズ1に<strong>「AI評議会（AI Council）の設立」</strong>が明記されている。貴社ではセキュリティ・規程・エージェント統制の議論が個別に進んでいるが、<strong>それらを束ねて意思決定する常設の場</strong>は未設置とみられる。上場企業として「誰が決めているか」を説明できる体制は、統制上も推進上も有効（住友商事のSC-Ai Hub、朝日新聞社のAI委員会が該当例）。
+</div>
+
+<h3>5.2 推奨される体制と役割</h3>
+<div class="two">
+<div class="card">
+<h4>公式が挙げる役割<span class="cite">[25][30]</span></h4>
+<ul style="margin:6px 0">
+<li><strong>AI評議会</strong>：方針・戦略の決定機構</li>
+<li><strong>Copilotチャンピオン</strong>：「日常業務における実用的なメリットを紹介し、活用のお手本となって皆をリード」する役割。Microsoft 365 Champion Program への参加が推奨されている</li>
+<li><strong>階層的関与</strong>：CEOから個人従事者まで、トップダウンとボトムアップの両アプローチ</li>
+<li>対象別リソース：ビジネスユーザー／開発者／IT担当者</li>
+</ul>
+</div>
+<div class="card">
+<h4>提供される支援プログラム<span class="cite">[30]</span></h4>
+<ul style="margin:6px 0">
+<li><strong>Copilotアカデミー</strong>：スキル習得プログラム</li>
+<li><strong>Microsoft Copilotダッシュボード</strong>：<strong>パワーユーザーを特定するツール</strong>（SBテクノロジーがViva Insightsで実施した施策<span class="cite">[10]</span>と同じ用途）</li>
+<li><strong>プレイブック</strong>：ロールアウト戦略ガイド</li>
+<li>Copilot Chat：商用ユーザーは基本機能を無料で利用可能</li>
+</ul>
+</div>
+</div>
+
+<h3>5.3 Copilot Success Kit の資材<span class="cite">[26]</span></h3>
+<p>公式に無償公開されている導入資材一式。英語版に加えて9言語版が提供されている。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:210px">資材</th><th style="width:120px">対象</th><th>貴社での使いどころ</th></tr></thead>
+<tbody>
+<tr><td>実装概要ガイド</td><td>リーダー</td><td>推進責任者・役員説明の骨子</td></tr>
+<tr><td><strong>ユーザー有効化ガイド</strong></td><td>推進担当</td><td>現場配布物の設計に直結</td></tr>
+<tr><td>技術準備ガイド</td><td>情シス</td><td>更新チャネル・権限など前提条件の点検（日本製鉄のつまずき<span class="cite">[4]</span>を事前に潰せる）</td></tr>
+<tr><td>Copilot Chat と Agent の概要ガイド</td><td>全体</td><td>ライセンス区分と機能差の社内説明</td></tr>
+<tr><td><strong>Scenario Library</strong>（対話型サイト）</td><td>全体</td><td>業種・職種別シナリオ集。<strong>製造業向けが貴社に転用可能</strong>（次項）</td></tr>
+<tr><td>ステークホルダー管理ワークシート</td><td>推進担当</td><td>部門長の巻き込み計画</td></tr>
+<tr><td>ライセンス配分ガイド</td><td>情シス</td><td>貴社は配布済のため優先度低</td></tr>
+<tr><td>ユーザー体験戦略書／ユーザーエンゲージメントツール</td><td>推進担当</td><td>後述のPrompt-a-thon等の運営</td></tr>
+<tr><td>Viva統合ガイド／機能別リーダー向けガイド／デジタル記念品</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small"><strong>ユーザーエンゲージメント施策</strong>として、プロンプト力を高めるハック形式のイベント<strong>「Prompt-a-thon」</strong>、30日間のスキル習得体験を届けるメールテンプレート集<strong>「The Great Copilot Journey」</strong>、<strong>Virtual Skilling Event Framework</strong> が提供されている。<span class="b b-5">要確認</span> 各施策の推奨期間・進め方の詳細は概要ページには記載がなく、資材本体のダウンロードが必要。</p>
+
+<h3>5.4 Scenario Library（製造業）— 貴社に転用できるシナリオ<span class="cite">[27]</span></h3>
+<p>公式シナリオライブラリの製造業カテゴリは、<strong>工場・サービス運営／製品開発／資源最適化</strong>の3群で構成される。このうち<strong>設備保守・フィールドサービスに関するシナリオ</strong>は次のとおりで、空調メンテナンス業にほぼそのまま対応する。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:220px">公式シナリオ名</th><th style="width:120px">実装手段</th><th style="width:210px">公式が挙げる効果</th><th>貴社での読み替え</th></tr></thead>
+<tbody>
+<tr style="background:#eef5fd"><td><strong>Assist field service advisors</strong></td><td>M365 Copilot ＋ Copilot Studio</td><td>フィールドエンジニアの問題解決をAIがガイドし、顧客課題の解決を加速</td><td><strong>サービスエンジニアの一次切り分け支援。本書 UC-03／A-01 に対応</strong></td></tr>
+<tr style="background:#eef5fd"><td><strong>Perform factory maintenance</strong>（simple version）</td><td>Copilot Studio</td><td>メンテナンス中に必要な情報・専門家支援を提供し<strong>ダウンタイムを削減</strong></td><td>現場での機器情報・過去対応履歴の即時照会</td></tr>
+<tr style="background:#eef5fd"><td><strong>Visual work instruction agent</strong></td><td>Copilot Studio</td><td>熟練者のウォークスルーから作業手順を自動生成し<strong>訓練期間短縮・エラー削減</strong></td><td><strong>技能伝承。ベテランの作業動画・口述から手順書を起こす</strong></td></tr>
+<tr style="background:#eef5fd"><td><strong>Manufacturing inspector agent</strong></td><td>Copilot Studio</td><td>SOP・履歴データを適用して<strong>不具合検出と監査準備を強化</strong></td><td>点検基準への適合チェック、記録漏れの検出</td></tr>
+<tr style="background:#eef5fd"><td><strong>Improve factory safety</strong>（Factory Safety Agent）</td><td>Copilot Studio</td><td>職場の安全リスクに対しインシデントを防止</td><td><strong>KY活動・ヒヤリハット水平展開（九電の実例<span class="cite">[3]</span>と同型）</strong></td></tr>
+<tr style="background:#eef5fd"><td><strong>Shift planning optimizer agent</strong></td><td>Copilot Studio</td><td>労働可用性と機械準備状態を分析し<strong>人員配置最適化・ダウンタイム削減</strong></td><td>点検要員のシフト・当直体制の素案作成（九電の宿直体制表<span class="cite">[3]</span>と同型）</td></tr>
+<tr><td>Maintenance prediction agent</td><td>Copilot Studio</td><td>センサーデータ・ログ分析による<strong>予防保全と計画外停止の削減</strong></td><td>将来構想。センサーデータ基盤が前提のため優先度は後</td></tr>
+<tr><td>A day in the life of a Factory worker／Simplify tasks for plant employees</td><td>Copilot Chat</td><td>報告業務の時間を減らし本来業務に集中</td><td>現場作業者の日常利用の入口</td></tr>
+<tr><td>Optimizing asset management／Factory operations agent</td><td>Copilot Studio ＋ Foundry</td><td>機器データと保全スケジュールの最適化、稼働率向上</td><td>将来構想</td></tr>
+<tr><td>Contract lifecycle management／Supplier RFP／Supplier quality optimization</td><td>M365 Copilot ／ Copilot Studio</td><td>契約分析・RFP作成・調達品質の最適化</td><td>保守契約の管理、部材調達</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">公式が挙げるKPIへの影響：<strong>生産ダウンタイムの最小化／顧客満足度（初回解決率）／従業員離職率／不良率／市場投入期間／サプライチェーン実績</strong>。<br>
+<span class="b b-4">当方所見</span> 空調メンテナンス業に置き換えると、<strong>「初回訪問での解決率」「再訪問率」「報告書の差し戻し率」「技術者の離職率」</strong>が、Copilotの効果を最も説明しやすいKPIになる。</p>
+
+<h3>5.5 Frontline エージェント（現場従業員向けの公式機能）<span class="cite">[29]</span></h3>
+<p>Microsoft 365 Copilot ライセンス保有者に対して<strong>ロールアウト中</strong>と公式ドキュメントに明記されている（2026年5月更新）。Teams内で動作し、新しいツールやワークフローを導入せずに現場のコミュニケーションと運用をスケールできる。</p>
+<div class="two">
+<div class="card">
+<h4>公式が挙げる3シナリオ</h4>
+<ol style="margin:6px 0">
+<li><strong>情報とガイダンスへのクイックアクセス</strong>：SharePointやTeamsチャネルなど<strong>承認済みソース</strong>から回答・ドキュメント・ガイダンスを素早く見つける。「従業員の離職頻度が高い環境やトレーニング時間が限られる環境で不可欠」</li>
+<li><strong>シフト開始時のキャッチアップ</strong>：長いチャット履歴をスクロールせず、重要メッセージ・更新・タスクを要約し、実行すべきアクションを強調</li>
+<li><strong>シフト終了の引き渡し下書き</strong>：完了作業を要約し、未了項目にフラグを立て、次シフトに渡すべき重要な更新をTeamsチャット／チャネルから抽出</li>
+</ol>
+</div>
+<div class="card">
+<h4>設定と統制</h4>
+<ul style="margin:6px 0">
+<li>Teams管理センター &gt; Frontline management &gt; Manage frontline teams &gt; エージェント で構成</li>
+<li>「ユーザーの管理」でサブセットに限定配布が可能</li>
+<li><strong>SharePointサイトのスコープ指定が可能</strong>。ホームサイトURLを貼り付ける方式で、<strong>20サイトを指定してもユーザーがアクセスできる2サイトのみが使われる＝既存の権限は尊重される</strong></li>
+<li><strong>スコープを設定しない場合、ユーザーがアクセスできる全サイトから回答する</strong>（＝過剰共有があると露出する）</li>
+<li>Microsoft Purview でAI利用に関するリスクの軽減・管理が可能</li>
+<li>前提として公式は①シナリオとトレーニング計画の特定 ②<strong>Teams利用済みの数拠点から開始</strong> ③ライセンス割当 を挙げる</li>
+</ul>
+</div>
+</div>
+<div class="callout ok">
+<div class="t">貴社にとっての意味</div>
+<strong>「シフト終了の引き渡し下書き」は、当直・夜間対応を持つ空調メンテナンス業の申し送り業務にそのまま該当する公式機能である。</strong>デンソーの「夜勤班長が昼間会議の要約を確認」<span class="cite">[5]</span>という実例とも合致する。<br>
+一方で<strong>スコープ未設定だと利用者の権限内の全サイトが対象になる</strong>ため、貴社が抱える過剰共有・図面の混入リスクと直結する。<strong>導入時は必ずSharePointサイトのスコープを明示指定すること</strong>を推奨する。<span class="b b-5">要確認</span> 貴社テナントでの提供開始状況と、Box上のファイルが対象外である点（本機能はSharePoint／Teamsが前提）は実機確認が必要。
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6">6. 効果測定の設計</h2>
+<p class="small">「効果が測れない」は導入の最大の失点になる。Microsoftは測定を Copilot Control System の3本柱の1つとして公式に位置づけている<span class="cite">[28]</span>。<span class="b b-1">一次情報</span></p>
+
+<h3>6.1 公式に用意されている測定手段</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">レポート層</th><th style="width:170px">場所</th><th>取得できるもの（公式記載）</th><th style="width:140px">貴社での用途</th></tr></thead>
+<tbody>
+<tr><td><strong>運用レポート</strong></td><td>Microsoft 365 管理センター</td><td>ライセンス・エージェント・展開状況の監視。<strong>Copilot 準備状況レポート</strong>／<strong>Copilot 使用状況レポート</strong>／<strong>Copilot Chat 使用状況レポート</strong>。エージェントの課金・使用量・支出率・成功率などの運用指標</td><td>月次のMAU把握。<strong>まずここから</strong></td></tr>
+<tr><td><strong>戦略レポート</strong></td><td>Copilot ダッシュボード（Viva Insights）</td><td><strong>Adoptionタブ</strong>＝Microsoft 365アプリ別・Copilot機能別の採用トレンド（会議メモ要約、メール下書き、プレゼン作成など機能単位で把握）。<strong>Impactタブ</strong>＝会議時間・メール送信・Teamsチャットといった働き方の変化、Pulse／Glint調査による定性データ、<strong>業界ベンチマークとの比較</strong></td><td>四半期の役員報告。教育ニーズの特定と将来のライセンス需要予測にも使えると公式が明記</td></tr>
+<tr><td><strong>カスタムレポート</strong></td><td>Viva Insights（advanced）</td><td>組織属性を加えた分析、より長期の利用データ、<strong>SAP・Salesforce・Workday等の自社指標を取り込んだ Copilot Business Impact Report</strong></td><td>売上・受注・稼働率など事業KPIとの突合（将来フェーズ）</td></tr>
+<tr><td><strong>エージェント別</strong></td><td>Copilot Studio の Analytics タブ</td><td>個別エージェントの利用状況</td><td>内製エージェントの評価</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">Copilot Analytics のデータは Microsoft 365 のサービス境界内に保存され、Copilot利用データ・エージェント利用データ・組織のMicrosoft Graphデータを統合して生成される<span class="cite">[28][31]</span>。</p>
+
+<h3>6.2 事例が採用している測定方法</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">方法</th><th style="width:150px">採用企業</th><th>具体</th><th style="width:180px">長所／短所</th></tr></thead>
+<tbody>
+<tr><td><strong>アンケートによる自己申告</strong></td><td>デンソー／JCB／日本製鉄／九電</td><td>「1日あたりの削減時間」を聞き、平均値×人数で全社換算。定性（実感値）も同時に取得</td><td>簡便で早い／過大申告バイアスを排除できない</td></tr>
+<tr><td><strong>測定項目を3つに絞る</strong></td><td>九州電力<span class="cite">[3]</span></td><td>打合せ・メール/チャット・資料作成に限定して%削減を算出</td><td><strong>比較可能で説明しやすい</strong>／限定外の効果を取りこぼす</td></tr>
+<tr><td><strong>用途別の内訳を出す</strong></td><td>JCB<span class="cite">[7]</span></td><td>議事録1.4h/月、コード13h/月など用途ごとに算出しトップ5を合計</td><td><strong>どの用途に投資すべきか分かる</strong>／集計工数が大きい</td></tr>
+<tr><td><strong>支援価値 対 ライセンス費</strong></td><td>OBC<span class="cite">[2]</span></td><td>6か月の支援価値 5.75億円 ÷ ライセンス費 3.22億円＝ROI 1.78</td><td>経営に通りやすい／「支援価値」の定義次第で結果が変わる</td></tr>
+<tr><td><strong>行動データの変化</strong></td><td>住友商事<span class="cite">[11]</span>／SBテクノロジー<span class="cite">[10]</span></td><td>Viva InsightsでWeb会議数・Officeアプリ利用時間の変化を測定。SBTは「時間削減ではなく<strong>時間の使い方の変化</strong>」を指標に</td><td><strong>自己申告に依存しない</strong>／因果の証明は困難</td></tr>
+<tr><td><strong>定例報告のリズム化</strong></td><td>デンソー<span class="cite">[5]</span></td><td>効果測定を<strong>3か月に1回の本部長会議に報告</strong></td><td>継続性を担保／—</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>6.3 Forrester TEI の算定モデル（貴社試算のひな形）<span class="cite">[21]</span></h3>
+<p class="small">Microsoft委託の第三者調査。<strong>複合組織（実在企業ではなくモデル企業）</strong>：年商62.5億ドル・従業員25,000名・3年で40%（Y1 3,000／Y2 6,000／Y3 10,000名）に段階展開。<span class="b b-1">一次情報</span>（前提の全面開示あり）</p>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="n">116%</div><div class="l">3年ROI（リスク調整後）</div></div>
+  <div class="kpi"><div class="n">10か月</div><div class="l">投資回収期間</div></div>
+  <div class="kpi"><div class="n">$19.7M</div><div class="l">正味現在価値（NPV）</div></div>
+  <div class="kpi"><div class="n">9時間</div><div class="l">1ユーザー月あたり削減時間（うち50%のみを実効計上）</div></div>
+</div>
+
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:190px">項目</th><th style="width:110px">3年PV</th><th>前提（原文の数値）</th></tr></thead>
+<tbody>
+<tr style="background:#eaf6f1"><td colspan="3"><strong>便益 合計 $36.8M</strong></td></tr>
+<tr><td>営業・市場活動の変革</td><td class="num">$14.8M</td><td>有望案件 +2.7%／受注率 +2.5%（20.0%→20.5%）／顧客維持 +1.0%。増分売上に純利益率7.8%を適用。リスク調整 −15%</td></tr>
+<tr><td><strong>業務効率化（本業）</strong></td><td class="num">$18.8M</td><td><strong>9時間/ユーザー/月</strong>、時間単価 <strong>$38</strong>（付帯費用込み）、<strong>時間回収率50%</strong>、営業・マーケ・カスタマーサービスを除いた2,010→4,020→6,700名。リスク調整 −10%</td></tr>
+<tr><td>人材・組織</td><td class="num">$3.2M</td><td>新人立ち上がりを25%加速（基準45日、7→9→11日短縮）／離職率改善 0%→2.5%→5.0%、採用コスト1人 $23,895（給与の30%）。リスク調整 −15%</td></tr>
+<tr style="background:#fdeeed"><td colspan="3"><strong>コスト 合計 $17.1M</strong></td></tr>
+<tr><td>ライセンス</td><td class="num">$5.7M</td><td>$30/ユーザー/月 × 3,000→6,000→10,000名。リスク調整 +5%</td></tr>
+<tr style="background:#fdf5e8"><td><strong>教育・習熟</strong></td><td class="num"><strong>$6.9M</strong></td><td><strong>新規ユーザー1人あたり公式研修10時間＋年間6時間の継続的な自己習熟</strong>、$38/時。リスク調整 +5%</td></tr>
+<tr><td>実装・運用</td><td class="num">$4.4M</td><td>専門サービス 初期$350K＋年$250K／IT要員 初期10 FTE・以降5 FTE（1人$135K/年）。リスク調整 +10%</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout ok">
+<div class="t">このモデルから読み取るべき3点</div>
+<ol style="margin:6px 0">
+<li><strong>教育コスト（$6.9M）がライセンス費（$5.7M）を上回る。</strong>しかもその中身は外部研修費ではなく<strong>社員の学習時間そのもの</strong>。「無料でできる施策」と思われがちな社内教育は、会計上見えないだけで最大の費目である</li>
+<li><strong>削減時間の50%しか価値として計上していない。</strong>浮いた時間が必ず価値ある業務に再投下されるわけではない、という保守的な前提。貴社の試算でもこの係数を採るべき</li>
+<li><strong>すべての便益に10〜15%の下方リスク調整が入っている。</strong>理由として「導入への抵抗、研修不足、統合の困難、データ品質」が明示されている＝<strong>効果を毀損する要因は技術ではなく組織側</strong>という点で、Work Trend Index の知見<span class="cite">[23]</span>と一致する</li>
+</ol>
+</div>
+<p class="small"><span class="b b-1">一次情報</span> 同調査はエージェントについて「本分析への上乗せ」と位置づけ、プロフェッショナルサービスの例では単体Copilot比で<strong>+40%の効率</strong>、企業内検索時間は<strong>最大70%削減</strong>と記載している。また中小企業向け調査では3年ROI <strong>132〜353%</strong>と報告されている<span class="cite">[22]</span>。</p>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7">7. 貴社への具体化提案</h2>
+<div class="callout warn">
+<div class="t">本章の位置づけ</div>
+ここから先は<strong>当方の判断・設計・試算</strong>を含む。事実に基づく部分には出典を付し、当方の推定には <span class="b b-4">当方試算</span> を付けている。前提が変われば結論も変わる。
+</div>
+
+<h3 id="s7-1">7.1 前提と論点の整理</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">貴社の前提</th><th style="width:180px">最も近い事例</th><th>そこから導かれる論点</th></tr></thead>
+<tbody>
+<tr><td><strong>従業員 約1,000名</strong></td><td>OBC 1,115／SBテクノロジー 1,100</td><td>両社とも<strong>MAU 90%台</strong>を実現。規模の壁ではない。差は施策</td></tr>
+<tr><td><strong>有償M365 Copilotを全社員に割当済み</strong></td><td>ドコモ／三井物産／住友商事（全社配布）</td><td>段階導入の議論は終了。<strong>「使われる状態」だけが論点</strong>。ライセンス回収による希少性演出は使えない</td></tr>
+<tr><td><strong>現場技術者比率が高い</strong></td><td>九電（現場部門の実例）／デンソー（交代勤務）／Siemens（技術者1万人）</td><td>ホワイトカラー型ユースケースをそのまま配ると外す。<strong>報告書・引き継ぎ・過去事例検索の3点に絞る</strong></td></tr>
+<tr><td><strong>東証上場</strong></td><td>朝日新聞（AI委員会）／住友商事（法務部を含む合同組織）</td><td>推進と統制を同じ場で決める体制が要る。<strong>AI評議会は統制の説明責任にも効く</strong></td></tr>
+<tr><td><strong>社内ファイルはBoxへ集約中・SharePoint利用は限定的</strong></td><td>朝日新聞（保管ルール未整備）／日本製鉄（SPO集約済で即使えた）</td><td><strong>Copilotの効き方の上限を決める最重要変数。</strong>Box接続方式が決まらない間は、Copilotは「持ち込んだファイル」と「Teams／Outlook」の範囲でしか働かない</td></tr>
+<tr><td><strong>図面など秘匿情報を扱う</strong></td><td>デンソー（機密度ラベル）／三井物産（アクセス権見直し・DPIA）</td><td>推進の前提として「入れてよい情報／だめな情報」の一線が現場で判断できること。既存の1枚ルール・利用ガイドラインを配布物に同梱</td></tr>
+<tr><td><strong>Copilot Studio／エージェント統制を検討中</strong></td><td>東京建物（ビルダー限定・約500体）／SCSK（3つに厳選）</td><td><strong>「作成はビルダーで自由・公開は承認制」</strong>が事例上の最適解。貴社の既存方針と一致</td></tr>
+<tr><td>Purview／DLPは未整備</td><td>—</td><td>Frontlineエージェントの<strong>SharePointスコープ指定</strong>など、無償で効く範囲統制を先に使う</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s7-2">7.2 提案の骨子（8本）</h3>
+
+<div class="card">
+<h4>提案1｜KPIを「利用率」から「業務ルール」へ移す</h4>
+<p><strong>やること：</strong>推奨ではなくルールを2つだけ定める。</p>
+<ul>
+<li><strong>ルールA（全社）</strong>：Teams会議は「議論と意思決定に人が集中し、議事録・要点整理はCopilotに任せる」<span class="cite">[1]</span></li>
+<li><strong>ルールB（管理職以上）</strong>：社外・役員へ出す資料は、提出前にCopilotで一次レビューを通す<span class="cite">[1]</span></li>
+</ul>
+<p><strong>根拠：</strong>NTTドコモはこの2つを業務の前提に据えたうえで配備1か月MAU 90%・KPI超過達成<span class="cite">[1]</span>。Work Trend Index 2026 も組織要因が個人要因の2倍以上効くとしている<span class="cite">[23]</span>。<br>
+<strong>なぜ2つだけか：</strong>ルールを増やすと守られない。まず全員が毎週必ず遭遇する業務に限定する。</p>
+</div>
+
+<div class="card">
+<h4>提案2｜現場向けは「3点セット」に絞って別建てで配る</h4>
+<p>内勤向けの資料をそのまま現場に配らない。現場向けは次の3つだけを、A4片面1枚とTeamsモバイル前提で配る。</p>
+<ol>
+<li><strong>作業・点検報告書のドラフト生成</strong>（Siemens：年間140万件の報告書をAI生成し品質を標準化<span class="cite">[17]</span>）</li>
+<li><strong>シフト／当直の引き継ぎ要約</strong>（Microsoft公式Frontlineエージェントの主機能<span class="cite">[29]</span>、デンソーの夜勤班長の実例<span class="cite">[5]</span>）</li>
+<li><strong>過去の類似事例・マニュアルの検索</strong>（東京建物のビル技術部門<span class="cite">[9]</span>、九電のヒヤリハット水平展開<span class="cite">[3]</span>）</li>
+</ol>
+<p class="small"><span class="b b-4">当方試算</span> 現場技術者はPC作業時間が短いため、内勤者と同じ削減時間は期待できない。<strong>現場は月1〜2時間、内勤は月4〜8時間</strong>という層別の期待値で設計すべき（7.8節の試算はこの前提）。</p>
+</div>
+
+<div class="card">
+<h4>提案3｜プロンプト教育ではなく「2クリックで実行できる形」で配る</h4>
+<p>SCSKは「全社展開を見据えると高度なプロンプト作成スキルの習得は現実的でない」と判断してエージェントに向かった<span class="cite">[12]</span>。貴社は現場比率が高く、この判断がさらに強く当てはまる。実装は2段階。</p>
+<ul>
+<li><strong>短期</strong>：Copilotの「プロンプトリンクのコピー」で生成したURLをTeamsに貼る。利用者は<strong>リンククリック＋送信ボタンの2操作</strong>で実行できる。同じリンクでも、開いた本人の権限内データに基づいて個別化された回答が返るため、配布側は1本作るだけでよい<span class="cite">[32]</span> <span class="b b-3">体験談</span></li>
+<li><strong>中期</strong>：頻出のものはエージェント化して常設（7.4節）</li>
+</ul>
+<p class="small"><strong>効くタイミング：</strong>長期休暇明け、期初、人事異動後、評価面談前など<strong>多数の人が同じ時期に同じ業務をする瞬間</strong>に配ると刺さる<span class="cite">[32]</span>。<strong>伝え方：</strong>「使ってください」ではなく「今の仕事が楽になります」。<strong>注意：</strong>プロンプトに固定の機密情報を書き込まず「対象案件：〔利用者が入力〕」の形にする。</p>
+</div>
+
+<div class="card">
+<h4>提案4｜エージェントは「エージェントビルダー限定・公開は承認制」</h4>
+<p>東京建物は<strong>あえてCopilot Studioを使わずシンプルなエージェントビルダーに限定</strong>し、現場の抵抗感を下げて1年弱で約500体を内製した<span class="cite">[9]</span>。方針は「教えすぎない・作り込みすぎない」＝精度を追い求めて作り込まず、確実に業務で使われるところから使う。</p>
+<ul>
+<li><strong>作成</strong>：エージェントビルダーは全社員に開放（＝現場の当事者が作る）</li>
+<li><strong>公開</strong>：組織全体への公開のみ承認制（貴社の既存方針と一致）</li>
+<li><strong>棚卸し</strong>：Power Platform管理センターのインベントリで全量把握（Global Readerのまま閲覧可）</li>
+<li><strong>知識源</strong>：SharePoint／Teamsのソースを明示指定し「指定したソースのみを使用する」を有効化。指示文でも縛る<span class="cite">[33]</span> <span class="b b-3">体験談</span></li>
+</ul>
+</div>
+
+<div class="card">
+<h4>提案5｜会議室の音響環境を点検する（見落とされがちで効果が大きい）</h4>
+<p>OBCは議事録・要約を最も高く評価されている機能と位置づけたうえで、<strong>会議室スピーカーの整備、Microsoft認定スピーカーの導入、音声プロファイル登録による話者識別精度の向上</strong>を実施している<span class="cite">[2]</span>。<br>
+<strong>理由：</strong>議事録はCopilotの評価を最も左右する機能であり、その品質は文章生成能力ではなく<strong>音声の拾い方</strong>で決まる。会議室マイクが遠い／反響が大きい／話者が判別できない環境では、どれだけ教育しても「Copilotは使えない」という評価になる。<br>
+<span class="b b-4">当方試算</span> 本社・主要事業所の会議室を対象に、認定デバイスの有無と設置位置を点検。費用は1室あたり数万円〜十数万円規模で、教育施策より費用対効果が読みやすい。</p>
+</div>
+
+<div class="card">
+<h4>提案6｜週次Tips＋事例集＋相談会の3点を「減衰カーブ」で設計する</h4>
+<div class="tw"><table class="compact">
+<thead><tr><th style="width:110px">施策</th><th style="width:200px">初期（1〜3か月）</th><th style="width:170px">中期（4〜6か月）</th><th>定常（7か月〜）</th></tr></thead>
+<tbody>
+<tr><td>週次Tips<span class="cite">[7]</span></td><td>週1本（2クリックプロンプト付き）</td><td>週1本</td><td>隔週1本</td></tr>
+<tr><td>相談会<span class="cite">[6][13]</span></td><td><strong>毎週</strong>（オンライン30分・出入り自由）</td><td>隔週</td><td>月1回</td></tr>
+<tr><td>事例集<span class="cite">[3][5][14]</span></td><td>職種別「1日の使い方」を3職種分</td><td>部門別ユースケース集へ拡張</td><td>SharePointで社員が自己投稿</td></tr>
+</tbody></table></div>
+<p class="small">千代田区は相談会を「毎週→隔週→月1」と計画的に減衰させ<span class="cite">[13]</span>、三井物産は週1回ペースで延べ120回実施している<span class="cite">[6]</span>。<strong>推進工数の総量が事前に見積もれる</strong>点が、この設計の利点。</p>
+</div>
+
+<div class="card">
+<h4>提案7｜評価・報酬との接続（ただし限定的に）</h4>
+<p>SBテクノロジーは営業部門のMBOにCopilot活用を必須項目化して利用率92%を達成した<span class="cite">[10]</span>。一方 Work Trend Index 2026 は<strong>「AIで業務を再設計した人が評価されているのは13%のみ」</strong>を最大の阻害要因として挙げている<span class="cite">[23]</span>。</p>
+<ul>
+<li><strong>推奨</strong>：全社一律のMBO必須化ではなく、①成果が測りやすい1〜2部門に限定した目標設定 ②<strong>コンテスト受賞や事例投稿を人事評価のコメントに残す</strong>という軽い接続から始める</li>
+<li><strong>避ける</strong>：利用回数そのものを評価指標にすること（形骸化し、無意味な利用が増える）</li>
+</ul>
+</div>
+
+<div class="card">
+<h4>提案8｜Box集約とCopilotの接続方針を「先に」決める</h4>
+<p>朝日新聞社は「統一された保管ルールがないため検索性・再利用性に課題」を抱えたまま全社展開している<span class="cite">[8]</span>。対して日本製鉄は「SharePoint Onlineに集約済みだったため新たな保管場所も権限設計も不要で、すぐ使い始める環境が整っていた」と述べている<span class="cite">[4]</span>。この差は施策では埋まらない。</p>
+<p><strong>当面の現実解</strong> <span class="b b-4">当方試算</span>：Box接続の意思決定が完了するまでの間、Copilotが確実に参照できるのは <strong>①Teams会議・チャット ②Outlookメール ③利用者が手元で開いた／添付したファイル</strong> の3系統に限られる。したがって<strong>短期の提案（UC-01〜UC-20）はこの3系統だけで完結するものを優先</strong>している。SharePoint／Box参照が前提のものは中期に配置した。</p>
+</div>
+
+<h3 id="s7-3">7.3 部門別ユースケース42選</h3>
+<p class="small">「即開始＝現在の環境（Teams／Outlook／手元ファイル）だけで今日から実施可能」「要準備＝ナレッジの置き場所またはエージェント作成が必要」の二分法で分類した。効果欄は当方の想定であり <span class="b b-4">当方試算</span>。</p>
+
+<h4>A. 現場サービスエンジニア（最優先）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">ID</th><th style="width:180px">ユースケース</th><th style="width:64px">区分</th><th style="width:150px">元となる事例</th><th>やり方の要点</th></tr></thead>
+<tbody>
+<tr><td><strong>UC-01</strong></td><td><strong>作業メモ→作業報告書のドラフト化</strong></td><td>即開始</td><td>Siemens<span class="cite">[17]</span>／Axon 82%減<span class="cite">[20]</span></td><td>スマホでメモした箇条書きを Copilot Chat に貼り、自社の報告書項目（作業日時／設備／症状／処置／部品／次回推奨）に整形させる。テンプレートは事前に文章で渡す</td></tr>
+<tr><td><strong>UC-02</strong></td><td>過去の同種報告書を参考に文体を揃える</td><td>要準備</td><td>Siemens（品質標準化）<span class="cite">[17]</span></td><td>Word で過去の良い報告書を参照させて書式・粒度を合わせる。<strong>報告書の品質標準化＝サービス品質そのもの</strong>という位置づけで説明する</td></tr>
+<tr><td><strong>UC-03</strong></td><td><strong>不具合の一次切り分け支援</strong></td><td>要準備</td><td>公式シナリオ Assist field service advisors<span class="cite">[27]</span></td><td>症状を入力すると想定原因と確認手順を提示。エージェント化推奨（A-01）</td></tr>
+<tr><td><strong>UC-04</strong></td><td><strong>当直・シフトの引き継ぎ要約</strong></td><td>即開始</td><td>Frontlineエージェント<span class="cite">[29]</span>／デンソー<span class="cite">[5]</span></td><td>Teamsチャネルの当日分を要約させ、未了項目と申し送りを抽出。Frontlineエージェント提供後はそれに置換</td></tr>
+<tr><td><strong>UC-05</strong></td><td>出られなかった会議のキャッチアップ</td><td>即開始</td><td>デンソー（夜勤班長）<span class="cite">[5]</span></td><td>Teams会議のAIメモ／要約を交代勤務者が後から確認。<strong>会議の録画・文字起こしを有効にする運用ルールが前提</strong></td></tr>
+<tr><td><strong>UC-06</strong></td><td>顧客向け作業完了報告メールの下書き</td><td>即開始</td><td>Intralox<span class="cite">[18]</span></td><td>報告書の内容から顧客向けの平易な文面を生成。専門用語を言い換えさせる</td></tr>
+<tr><td><strong>UC-07</strong></td><td>機器マニュアル・仕様の照会</td><td>要準備</td><td>東京建物（賃貸マンション部門）<span class="cite">[9]</span></td><td>承認済みソースを指定したエージェントで回答。<strong>ソース限定が必須</strong></td></tr>
+<tr><td><strong>UC-08</strong></td><td>若手の「聞きづらい質問」窓口</td><td>即開始</td><td>デンソー<span class="cite">[5]</span>／千代田区（新人チューター）<span class="cite">[13]</span></td><td>社内用語・手続き・一般的な技術知識の照会。<strong>「先輩の時間を奪わない」という言い方で導入すると受け入れられやすい</strong></td></tr>
+<tr><td><strong>UC-09</strong></td><td>移動中の資料要約（音声入力／読み上げ）</td><td>即開始</td><td>—</td><td>Teamsモバイルから。運転中の操作は禁止する旨を配布物に明記</td></tr>
+<tr><td><strong>UC-10</strong></td><td>作業前KY・危険予知の観点出し</td><td>即開始</td><td>公式 Improve factory safety<span class="cite">[27]</span></td><td>作業内容を入力して想定リスクを列挙させ、<strong>人が取捨選択する</strong>。AIの出力をそのまま採用しない旨をルール化</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>B. サービス管理・工事管理</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">ID</th><th style="width:180px">ユースケース</th><th style="width:64px">区分</th><th style="width:150px">元となる事例</th><th>やり方の要点</th></tr></thead>
+<tbody>
+<tr><td><strong>UC-11</strong></td><td><strong>ヒヤリハット・不具合の要約と水平展開</strong></td><td>即開始</td><td>九州電力 土木建築部門<span class="cite">[3]</span></td><td>蓄積された報告から危険要因・キーワードを要約し注意ポイントを整理、SharePointで全社公開。<strong>属人的知見の組織的展開という説明が経営に効く</strong></td></tr>
+<tr><td><strong>UC-12</strong></td><td><strong>当直・宿直体制表の素案作成</strong></td><td>即開始</td><td>九州電力 佐賀水力センター<span class="cite">[3]</span></td><td>人員・資格・前回担当などの条件を提示して素案を作らせ、人が調整</td></tr>
+<tr><td><strong>UC-13</strong></td><td>点検計画・要員配置の素案</td><td>要準備</td><td>公式 Shift planning optimizer agent<span class="cite">[27]</span></td><td>まずExcel＋Copilotの手作業から。自動化は後段</td></tr>
+<tr><td><strong>UC-14</strong></td><td>未完了作業・期限超過の督促ダイジェスト</td><td>要準備</td><td>—（貴社既存のゼロコスト連携パターン集に対応）</td><td>SharePointリスト＋標準クラウドフロー。<strong>追加費用ゼロの範囲で実装可</strong></td></tr>
+<tr><td><strong>UC-15</strong></td><td>案件登録基準の照会</td><td>要準備</td><td>—（貴社で作成済みの手順書に対応）</td><td>既存の「工事管理システム案件登録エージェント」設計をそのまま適用</td></tr>
+<tr><td><strong>UC-16</strong></td><td>作業手順書・要領書の改訂</td><td>即開始</td><td>Eaton 1時間→10分<span class="cite">[20]</span></td><td>既存手順書を読み込ませ、変更点を反映した改訂案を作らせる。<strong>最終確認は必ず人</strong></td></tr>
+<tr><td><strong>UC-17</strong></td><td><strong>ベテランの口述から作業手順書を起こす</strong></td><td>要準備</td><td>公式 Visual work instruction agent<span class="cite">[27]</span>／日本製鉄「暗黙知の発掘」<span class="cite">[4]</span></td><td>Teams会議で熟練者に作業を語ってもらい、文字起こしから手順書化。<strong>技能伝承の中核施策</strong></td></tr>
+<tr><td><strong>UC-18</strong></td><td>点検記録の記載漏れチェック</td><td>要準備</td><td>公式 Manufacturing inspector agent<span class="cite">[27]</span></td><td>点検基準を知識源にし、提出記録の不足項目を指摘</td></tr>
+<tr><td><strong>UC-19</strong></td><td>月次の作業実績サマリー作成</td><td>即開始</td><td>Markerstudy（1件4分×件数）<span class="cite">[20]</span></td><td>Excelの実績データから傾向と特記事項を要約</td></tr>
+<tr><td><strong>UC-20</strong></td><td>クレーム・不具合申告の一次整理</td><td>即開始</td><td>Hiscox 1時間→10分<span class="cite">[20]</span>／Intralox<span class="cite">[18]</span></td><td>受電メモから事象・緊急度・必要情報の不足を整理</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>C. 営業・顧客対応</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">ID</th><th style="width:180px">ユースケース</th><th style="width:64px">区分</th><th style="width:150px">元となる事例</th><th>やり方の要点</th></tr></thead>
+<tbody>
+<tr><td><strong>UC-21</strong></td><td>訪問前の顧客・業界リサーチ</td><td>即開始</td><td>ソフトクリエイト（30分/日）<span class="cite">[15]</span>／SBテクノロジー<span class="cite">[10]</span></td><td>公知情報から業界動向と想定課題を整理。<strong>Web検索の可否は貴社の統制方針に従う</strong></td></tr>
+<tr><td><strong>UC-22</strong></td><td><strong>商談録画を「背景／目的／手段／達成基準」に構造化</strong></td><td>即開始</td><td>ソフトクリエイト（30分/日）<span class="cite">[15]</span></td><td>Teams録画をこの4項目に整理させ、<strong>顧客との認識ズレを洗い出す</strong>。設備更新提案の手戻り防止に直結</td></tr>
+<tr><td><strong>UC-23</strong></td><td>提案書・見積書のセルフレビュー</td><td>即開始</td><td>SCSK<span class="cite">[12]</span>／ソフトクリエイト<span class="cite">[15]</span>／ドコモ<span class="cite">[1]</span></td><td>抜け漏れ・曖昧表現・論点ズレを指摘させる。<strong>提案1のルールBがこれに相当</strong></td></tr>
+<tr><td><strong>UC-24</strong></td><td>過去の類似案件・見積根拠の抽出</td><td>要準備</td><td>OBC（営業支援エージェント開発中）<span class="cite">[2]</span></td><td>案件情報の置き場所が決まって初めて成立</td></tr>
+<tr><td><strong>UC-25</strong></td><td>顧客メールの要約と返信案</td><td>即開始</td><td>Intralox<span class="cite">[18]</span>／三井物産<span class="cite">[6]</span></td><td>出張・現場作業で溜まったメールの一括処理</td></tr>
+<tr><td><strong>UC-26</strong></td><td>保守契約の更新案内・条件比較</td><td>即開始</td><td>公式 Contract lifecycle management<span class="cite">[27]</span></td><td>契約内容を読み込ませて要点比較表を作らせる</td></tr>
+<tr><td><strong>UC-27</strong></td><td>顧客向け説明資料の平易化</td><td>即開始</td><td>—</td><td>技術者が書いた文章を顧客向けに書き直す</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>D. 管理部門・経営</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">ID</th><th style="width:180px">ユースケース</th><th style="width:64px">区分</th><th style="width:150px">元となる事例</th><th>やり方の要点</th></tr></thead>
+<tbody>
+<tr><td><strong>UC-28</strong></td><td>会議の議事録・要点・アクション抽出</td><td>即開始</td><td>ほぼ全事例。OBC「デファクトスタンダード」<span class="cite">[2]</span></td><td><strong>提案1のルールA。会議室の音響整備（提案5）とセットで実施</strong></td></tr>
+<tr><td><strong>UC-29</strong></td><td>役員会・取締役会資料の下書き</td><td>即開始</td><td>朝日新聞<span class="cite">[8]</span></td><td>構成案から作らせ、数値は人が入れる</td></tr>
+<tr><td><strong>UC-30</strong></td><td>社内規程・ガイドラインの照会</td><td>要準備</td><td>東京建物 人事部FAQ<span class="cite">[9]</span></td><td>規程を知識源にしたエージェント（A-05）</td></tr>
+<tr><td><strong>UC-31</strong></td><td>採用面接メモの整理・評価コメント下書き</td><td>即開始</td><td>SBテクノロジー（面談議事録から満足度抽出）<span class="cite">[10]</span></td><td>個人情報の取り扱いは既存ガイドラインに従う</td></tr>
+<tr><td><strong>UC-32</strong></td><td>研修資料・eラーニング台本の作成</td><td>即開始</td><td>—（貴社の高クオリティ成果物ガイドに対応）</td><td>Copilotで台本→Clipchampで動画化</td></tr>
+<tr><td><strong>UC-33</strong></td><td>稟議・申請書の要約と論点抽出</td><td>即開始</td><td>—</td><td>決裁者の確認時間を短縮</td></tr>
+<tr><td><strong>UC-34</strong></td><td>経費・請求データの集計と異常検知</td><td>即開始</td><td>Ramp<span class="cite">[20]</span>／ユーザーサイド<span class="cite">[16]</span></td><td>Excelでの分析。<strong>テーブル化が前提</strong></td></tr>
+<tr><td><strong>UC-35</strong></td><td>法令・制度改正の要点整理</td><td>即開始</td><td>—</td><td>フロン排出抑制法・省エネ法などの改正点整理。<strong>出典の確認は必ず人が行う</strong></td></tr>
+<tr><td><strong>UC-36</strong></td><td>統合報告書・IR資料の草案</td><td>即開始</td><td>—</td><td>上場企業の開示業務。数値・表現は最終的に人が確定</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>E. 情報システム部門（推進側の自助）</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">ID</th><th style="width:180px">ユースケース</th><th style="width:64px">区分</th><th style="width:150px">元となる事例</th><th>やり方の要点</th></tr></thead>
+<tbody>
+<tr><td><strong>UC-37</strong></td><td>ヘルプデスクFAQエージェント</td><td>要準備</td><td>東京建物<span class="cite">[9]</span>／実務者ブログ<span class="cite">[33]</span></td><td>1時間程度で作成可能との実践報告あり。既出質問の対応時間を削減し、本質的な報告が埋没するのを防ぐ</td></tr>
+<tr><td><strong>UC-38</strong></td><td>週次Tipsの記事作成</td><td>即開始</td><td>JCB<span class="cite">[7]</span></td><td>Copilot自身にTips記事を書かせる。推進工数を最小化</td></tr>
+<tr><td><strong>UC-39</strong></td><td>利用状況レポートの読み解きと施策立案</td><td>即開始</td><td>SBテクノロジー<span class="cite">[10]</span></td><td>管理センターのCSVをExcelで分析し、部門別の差を可視化</td></tr>
+<tr><td><strong>UC-40</strong></td><td>PowerShell／スクリプトの作成支援</td><td>即開始</td><td>JCB（コード13時間/月）<span class="cite">[7]</span></td><td>本調査で確認できた<strong>用途別で最大の削減時間</strong></td></tr>
+<tr><td><strong>UC-41</strong></td><td>問い合わせ傾向の分析とナレッジ化</td><td>即開始</td><td>OBC サポート業務改革<span class="cite">[2]</span></td><td>—</td></tr>
+<tr><td><strong>UC-42</strong></td><td>ベンダー提案・見積の比較評価</td><td>即開始</td><td>公式 Supplier RFP<span class="cite">[27]</span></td><td>複数提案の要点比較表を作らせる</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout ok">
+<div class="t">配り方の設計</div>
+42件を一度に配ってはいけない。九電の失敗（「操作は分かるが使い道が分からない」<span class="cite">[3]</span>）はむしろ<strong>情報が多すぎるときにも起きる</strong>。<strong>職種ごとに5件まで</strong>に絞った1枚を配り、残りは事例集としてSharePointに置いて検索させる。現場向けは UC-01／04／05／08／11 の5件を推奨。
+</div>
+
+<h3 id="s7-4">7.4 エージェント化候補12</h3>
+<p class="small">東京建物の「作り込みすぎない」方針<span class="cite">[9]</span>とSCSKの「10余りから3つに厳選」<span class="cite">[12]</span>を踏まえ、<strong>最初に作るのは3体まで</strong>とする。難易度は ★＝エージェントビルダーで可／★★＝Copilot Studio／★★★＝Power Platform連携が必要。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:48px">ID</th><th style="width:170px">エージェント</th><th style="width:48px">難易度</th><th style="width:56px">優先</th><th style="width:170px">知識源</th><th>効果と根拠</th></tr></thead>
+<tbody>
+<tr style="background:#eaf6f1"><td><strong>A-01</strong></td><td><strong>機器トラブル一次切り分けナビ</strong></td><td>★</td><td><strong>第1弾</strong></td><td>エラーコード表、故障診断ハンドブック、過去の代表事例（Word化）</td><td>公式シナリオ Assist field service advisors／Perform factory maintenance に対応<span class="cite">[27]</span>。<strong>初回訪問での解決率とダウンタイム削減に直結</strong></td></tr>
+<tr style="background:#eaf6f1"><td><strong>A-02</strong></td><td><strong>社内規程・安全ルールFAQ</strong></td><td>★</td><td><strong>第1弾</strong></td><td>就業規則、安全衛生規程、生成AI利用ガイドライン、1枚ルール</td><td>東京建物の人事部FAQが全社公開に至った実例<span class="cite">[9]</span>。<strong>管理部門への問い合わせを減らし、規程の周知にもなる</strong></td></tr>
+<tr style="background:#eaf6f1"><td><strong>A-03</strong></td><td><strong>ヘルプデスクFAQ</strong></td><td>★</td><td><strong>第1弾</strong></td><td>過去のQ&A、手順書、Teamsの質問チャネル</td><td>実務者は約1時間で構築できたと報告<span class="cite">[33]</span>。<strong>推進側の工数を最初に浮かせられるため、成功体験を作りやすい</strong></td></tr>
+<tr><td>A-04</td><td>点検基準・法定点検の照会</td><td>★</td><td>第2弾</td><td>フロン法・省エネ法の社内解釈文書、点検要領</td><td>UC-18に対応。回答には必ず出典タグを付けさせる</td></tr>
+<tr><td>A-05</td><td>案件登録基準ナビ</td><td>★〜★★</td><td>第2弾</td><td>基幹システムのヘルプ、登録基準メモ</td><td>貴社で既に手順書を作成済み。設計をそのまま流用可能</td></tr>
+<tr><td>A-06</td><td>新人オンボーディング・チューター</td><td>★</td><td>第2弾</td><td>新人向け資料、社内用語集、手続き一覧</td><td>千代田区の新人チューター<span class="cite">[13]</span>、デンソーの「聞きづらい質問」<span class="cite">[5]</span>。<strong>Forrester TEIは新人立ち上がり25%加速を便益に計上<span class="cite">[21]</span></strong></td></tr>
+<tr><td>A-07</td><td>顧客別 過去対応履歴サマリ</td><td>★★</td><td>第2弾</td><td>報告書・案件情報（保管先の決定が前提）</td><td>OBCが開発中の営業支援エージェントと同型<span class="cite">[2]</span></td></tr>
+<tr><td>A-08</td><td>提案書・見積レビュー</td><td>★</td><td>第2弾</td><td>自社の提案書標準、チェック観点</td><td>SCSKの3段階構成（セルフ／上長／壁打ち）を踏襲<span class="cite">[12]</span></td></tr>
+<tr><td>A-09</td><td>作業報告受付（フォーム型）</td><td>★★★</td><td>第3弾</td><td>—（Adaptive Card＋エージェントフロー）</td><td>貴社で既に設計済み。SharePointリスト受け＝追加費用ゼロ</td></tr>
+<tr><td>A-10</td><td>ヒヤリハット横展開レポーター</td><td>★★</td><td>第3弾</td><td>ヒヤリハット報告の蓄積</td><td>九電の実例<span class="cite">[3]</span>の自動化版</td></tr>
+<tr><td>A-11</td><td>プロジェクト履歴の追跡</td><td>★</td><td>第3弾</td><td>過去の議事録</td><td><strong>東京建物のビル技術部門が実際に作ったもの</strong><span class="cite">[9]</span></td></tr>
+<tr><td>A-12</td><td>「上長エージェント」（管理職の分身）</td><td>★</td><td>任意</td><td>本人の方針・関心事・判断基準</td><td>NTTドコモは情報システム部長14名が自作し、実践モデルとして機能した<span class="cite">[1]</span>。<strong>管理職自身が使う姿を見せる施策として費用ゼロ</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">第1弾の選び方（意図）</div>
+A-01〜A-03 は <strong>①現場が価値を実感する ②管理部門の負荷が減る ③推進側の工数が浮く</strong> を1つずつ満たすように選んだ。とくに<strong>A-03（ヘルプデスクFAQ）は推進担当者自身の工数を最初に浮かせる</strong>ため、以降の施策を回す余力を生む。いずれもエージェントビルダーで作成でき、Copilot Studio の権限申請を待つ必要がない。
+</div>
+
+<h3 id="s7-5">7.5 90日ロードマップ</h3>
+
+<div class="card">
+<h4>Phase 0（Day 1〜30）｜現在地を測り、前提を整える</h4>
+<p class="small">この段階では新しい施策を打たない。<strong>「配ったのに使われていない」状態かどうかを事実で確認する</strong>のが目的。</p>
+<ul class="chk">
+<li><strong>現在のMAUを測定</strong>：Microsoft 365 管理センターの Copilot 使用状況レポート／準備状況レポートで、全社・部門別・アプリ別の利用実態を取得<span class="cite">[28]</span></li>
+<li><strong>Copilot ダッシュボードを有効化</strong>し、Adoption／Impact タブと業界ベンチマーク比較を確認<span class="cite">[28]</span></li>
+<li><strong>高頻度ユーザーを特定</strong>して5〜10名にヒアリング（SBテクノロジーの手法<span class="cite">[10]</span>）。事例集の素材はここから採る</li>
+<li><strong>会議室の音響環境を点検</strong>（本社＋主要事業所。認定デバイスの有無・設置位置・話者識別）<span class="cite">[2]</span></li>
+<li><strong>更新チャネル等の技術前提を確認</strong>（日本製鉄のつまずき<span class="cite">[4]</span>を事前に潰す）</li>
+<li><strong>パイロット部門を2つ選定</strong>：現場系1（サービス部門の1事業所）＋内勤系1（営業または管理部門）</li>
+<li><strong>AI評議会（またはそれに相当する会議体）の設置を起案</strong>：情シス・法務／総務・事業部門・経営企画で構成<span class="cite">[30]</span></li>
+<li><strong>Box接続方針の意思決定スケジュールを確定</strong>（提案8）</li>
+</ul>
+<p><strong>Phase 0 の成果物</strong>：現状MAUレポート／パイロット2部門の選定／音響点検リスト／評議会設置案</p>
+</div>
+
+<div class="card">
+<h4>Phase 1（Day 31〜60）｜ルールを2つ決め、2クリックで配る</h4>
+<ul class="chk">
+<li><strong>業務ルールA・Bを制定し、経営から発信</strong>（提案1）。社長または担当役員のメッセージとして出す<span class="cite">[7][3]</span></li>
+<li><strong>週次Tipsの配信を開始</strong>（Teams。1本＝2クリックプロンプトのリンク付き）<span class="cite">[7][32]</span></li>
+<li><strong>職種別「1日の使い方」を3職種分作成</strong>（現場技術者／サービス管理／営業）<span class="cite">[3]</span></li>
+<li><strong>現場向けA4片面1枚を配布</strong>（UC-01／04／05／08／11 の5件のみ。既存の「1枚ルール」と同梱）</li>
+<li><strong>「なんでも相談会」を毎週開始</strong>（オンライン30分・出入り自由）<span class="cite">[13][6]</span></li>
+<li><strong>非デジタル媒体での告知</strong>：事業所休憩室のポスター、朝礼での紹介<span class="cite">[11]</span></li>
+<li>会議の録画・文字起こしを有効にする運用ルールを周知（UC-05の前提）</li>
+</ul>
+<p><strong>Phase 1 の成果物</strong>：業務ルール2本／週次Tips 4本／職種別1枚 ×3／相談会の開催記録</p>
+</div>
+
+<div class="card">
+<h4>Phase 2（Day 61〜90）｜エージェント3体と、最初の実測</h4>
+<ul class="chk">
+<li><strong>エージェント第1弾（A-01／A-02／A-03）を作成・限定公開</strong>。作成はエージェントビルダー、公開は承認制<span class="cite">[9]</span></li>
+<li><strong>効果測定アンケート第1回</strong>：測定項目を九電と同じ3つ（打合せ／メール・チャット／報告書作成）に限定<span class="cite">[3]</span>。あわせて代表業務1つ（点検報告書の作成時間）を<strong>実測</strong></li>
+<li><strong>社内コンテストを告知</strong>（実施はPhase 3。応募期間を十分にとる）<span class="cite">[10][4][3]</span></li>
+<li><strong>リバースメンタリングを開始</strong>（若手→役員。まず3組から）<span class="cite">[3]</span></li>
+<li><strong>相談会を隔週に減衰</strong><span class="cite">[13]</span></li>
+<li>管理職に A-12「上長エージェント」の自作を推奨（任意）<span class="cite">[1]</span></li>
+</ul>
+<p><strong>Phase 2 の成果物</strong>：エージェント3体／効果測定レポート第1版／コンテスト要項</p>
+</div>
+
+<h3 id="s7-6">7.6 12か月定着カレンダー</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:60px">月</th><th style="width:150px">重点</th><th style="width:100px">週次Tips</th><th style="width:80px">相談会</th><th>イベント・節目</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>測定・前提整備</td><td>—</td><td>—</td><td>Phase 0：現状MAU測定、音響点検、評議会起案</td></tr>
+<tr><td>2</td><td>ルール制定・配布</td><td>週1</td><td>毎週</td><td>経営メッセージ発信、職種別1枚配布、ポスター掲示</td></tr>
+<tr><td>3</td><td>エージェント第1弾</td><td>週1</td><td>隔週</td><td>A-01〜A-03公開、<strong>効果測定第1回</strong>、コンテスト告知</td></tr>
+<tr><td>4</td><td>横展開</td><td>週1</td><td>隔週</td><td>パイロット2部門の成果を全社共有。ユーザー自身による発表会<span class="cite">[5]</span></td></tr>
+<tr><td>5</td><td>コンテスト</td><td>週1</td><td>隔週</td><td><strong>社内コンテスト実施</strong>（表彰は名誉賞でも機能<span class="cite">[13]</span>）</td></tr>
+<tr><td>6</td><td>成果の集約</td><td>週1</td><td>月1</td><td><strong>効果測定第2回／役員会報告（半期）</strong><span class="cite">[5]</span>。MAU中間目標70%の判定</td></tr>
+<tr><td>7〜8</td><td>エージェント第2弾</td><td>隔週</td><td>月1</td><td>A-04〜A-08。受賞アイデアの実装</td></tr>
+<tr><td>9</td><td>新人・異動者対応</td><td>隔週</td><td>月1</td><td>下期異動者向けハンズオン。新人研修への組込設計<span class="cite">[2][14]</span></td></tr>
+<tr><td>10〜11</td><td>評価との接続</td><td>隔週</td><td>月1</td><td>限定部門のMBO反映を検討<span class="cite">[10]</span>。事例の自己投稿運用へ移行</td></tr>
+<tr><td>12</td><td>年次総括</td><td>隔週</td><td>月1</td><td><strong>効果測定第3回／年次ROI報告</strong>。翌年度計画（Box接続後の展開、Copilot Studio化）</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="s7-7">7.7 KPI設計</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:74px">層</th><th style="width:190px">指標</th><th style="width:130px">目標</th><th style="width:150px">取得方法</th><th>根拠</th></tr></thead>
+<tbody>
+<tr><td rowspan="2"><strong>利用</strong></td><td><strong>月間アクティブ率（MAU）</strong></td><td>3か月 50%<br>6か月 70%<br>12か月 <strong>85%</strong></td><td>管理センター Copilot使用状況レポート<span class="cite">[28]</span></td><td>成功事例は80〜96%<span class="cite">[1][2][6][9][10]</span>、業界推計は週次20〜30%<span class="cite">[38]</span>。<strong>中央値の下限に設定</strong></td></tr>
+<tr><td>部門間の利用率格差</td><td>最大・最小の差 30pt以内</td><td>同上（部門別）</td><td>デンソーは200超部門で格差が課題化<span class="cite">[5]</span></td></tr>
+<tr><td rowspan="3"><strong>行動</strong></td><td>Teams会議のAIメモ利用件数</td><td>月次で増加</td><td>管理センター／Copilotダッシュボード Adoptionタブ</td><td>日本製鉄は1か月で約2万件<span class="cite">[4]</span></td></tr>
+<tr><td><strong>業務ルールの遵守率</strong></td><td>議事録Copilot化率 80%<br>提出前レビュー実施率 70%</td><td>抽出調査＋アンケート</td><td>ドコモの業務前提化<span class="cite">[1]</span>。<strong>利用率より本質的な指標</strong></td></tr>
+<tr><td>エージェント利用回数</td><td>第1弾3体で月200回</td><td>Copilot Studio Analytics<span class="cite">[28]</span></td><td>—</td></tr>
+<tr><td rowspan="3"><strong>成果</strong></td><td>1人あたり削減時間（申告）</td><td>内勤 月4時間以上<br>現場 月1時間以上</td><td>四半期アンケート（3項目限定）</td><td>事例レンジ2〜12時間<span class="cite">[13][5]</span>の下限側に設定</td></tr>
+<tr><td><strong>点検・作業報告書の作成時間</strong></td><td>20%短縮</td><td><strong>代表10名の実測（before/after）</strong></td><td>Axon 82%減<span class="cite">[20]</span>、Eaton 1時間→10分<span class="cite">[20]</span>に対し極めて保守的</td></tr>
+<tr><td>報告書の差し戻し・記載漏れ件数</td><td>減少傾向</td><td>既存の管理帳票</td><td>Siemens「品質の標準化」<span class="cite">[17]</span></td></tr>
+<tr><td rowspan="2"><strong>質</strong></td><td>継続利用意向</td><td>80%以上</td><td>アンケート</td><td>千代田区は99%<span class="cite">[13]</span></td></tr>
+<tr><td>「時間の使い方の変化」</td><td>定性で把握</td><td>自由記述＋ヒアリング</td><td>SBテクノロジーの指標設計<span class="cite">[10]</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout ng">
+<div class="t">KPIに置いてはいけないもの</div>
+<strong>「プロンプト送信回数」を目標にしない。</strong>回数は増やそうと思えば無意味にも増やせるため、施策が形骸化する。回数は<strong>観察指標</strong>として見るにとどめ、目標は「MAU」「業務ルール遵守率」「代表業務の実測時間」の3つに置く。
+</div>
+
+<h3 id="s7-8">7.8 ROI試算（層別・貴社1,000名）</h3>
+<p class="small"><span class="b b-4">当方試算</span> 前提：ライセンス 月額 ¥4,497／人、時間単価 ¥3,000、Forrester TEI に倣い<strong>削減時間の50%のみを価値として計上</strong><span class="cite">[21]</span>。現場と内勤を分けている点が本試算の要点。</p>
+
+<h4>(1) 損益分岐点 — まずこの1点だけで判断できる</h4>
+<div class="card">
+<div class="kpi-row">
+  <div class="kpi"><div class="n">1.50h</div><div class="l">全社員が月に節約すれば回収できる時間<br><span class="small">¥4,497 ÷ ¥3,000</span></div></div>
+  <div class="kpi"><div class="n">3.00h</div><div class="l">時間回収率50%を考慮した場合の必要削減時間</div></div>
+  <div class="kpi"><div class="n">4.29h</div><div class="l">活用率70%の場合に、利用者1人が必要とする削減時間<br><span class="small">3.00 ÷ 0.7</span></div></div>
+  <div class="kpi"><div class="n">2〜12h</div><div class="l">事例の実測レンジ（最も保守的な千代田区で2時間）</div></div>
+</div>
+<p><strong>読み方：</strong>活用率70%であれば、利用者1人あたり<strong>月4.3時間</strong>の削減で損益分岐に達する。これは事例レンジの中位（JCB 約6時間<span class="cite">[7]</span>、Toshiba 5.6時間<span class="cite">[20]</span>、Forrester 9時間<span class="cite">[21]</span>）を下回る水準である。<strong>したがって投資判断の焦点は「効果が出るか」ではなく「活用率が70%に届くか」に集約される。</strong></p>
+</div>
+
+<h4>(2) 層別シナリオ（年額・1,000名）</h4>
+<p class="small">人員構成の仮定：<strong>現場技術者 600名／内勤・管理 400名</strong>（貴社の実構成に合わせて差し替え可能）。年間ライセンス費 ＝ 1,000名 × ¥4,497 × 12 ＝ <strong>約 5,396万円</strong>。</p>
+<div class="tw">
+<table class="compact">
+<thead><tr>
+<th style="width:100px">シナリオ</th><th style="width:130px">活用率</th><th style="width:150px">月間削減時間/利用者</th>
+<th style="width:130px">年間便益（50%計上）</th><th style="width:100px">便益÷費用</th><th>コメント</th>
+</tr></thead>
+<tbody>
+<tr><td><strong>保守</strong></td><td>現場30%（180名）<br>内勤60%（240名）</td><td>現場 1.0h<br>内勤 4.0h</td><td class="num">現場 324万円<br>内勤 1,728万円<br><strong>計 2,052万円</strong></td><td class="num" style="color:#b3261e"><strong>0.38</strong></td><td>施策を打たない場合。<strong>回収できない</strong>。業界推計の週次20〜30%<span class="cite">[38]</span>に近い状態</td></tr>
+<tr style="background:#fdf5e8"><td><strong>標準</strong></td><td>現場60%（360名）<br>内勤85%（340名）</td><td>現場 1.5h<br>内勤 6.0h</td><td class="num">現場 972万円<br>内勤 3,672万円<br><strong>計 4,644万円</strong></td><td class="num" style="color:#b46a00"><strong>0.86</strong></td><td>本書の施策を実施した場合の想定。<strong>ライセンス費とほぼ均衡</strong></td></tr>
+<tr style="background:#eaf6f1"><td><strong>目標</strong></td><td>現場75%（450名）<br>内勤90%（360名）</td><td>現場 2.0h<br>内勤 8.0h</td><td class="num">現場 1,620万円<br>内勤 5,184万円<br><strong>計 6,804万円</strong></td><td class="num" style="color:#0e7c5a"><strong>1.26</strong></td><td>12か月目標を達成した場合。<strong>ここで初めて明確な黒字</strong></td></tr>
+<tr><td>参考：事例並み</td><td>全社90%（900名）</td><td>一律 9.0h（Forrester）</td><td class="num"><strong>14,580万円</strong></td><td class="num"><strong>2.70</strong></td><td>Forrester TEIの前提をそのまま当てた場合。<strong>現場比率の高い貴社では非現実的</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">この試算が示す不都合な事実</div>
+<strong>時間回収率50%を厳格に適用すると、標準シナリオでもライセンス費をようやく賄う水準にしかならない。</strong>これは Copilot が効かないという意味ではなく、<strong>現場技術者比率が高い企業では、削減時間の総量だけでROIを説明するのは無理がある</strong>ということである。したがって経営説明は次の3本立てにすべきである。
+<ol style="margin:8px 0 0">
+<li><strong>時間</strong>：上記の試算（保守的・下限）</li>
+<li><strong>品質</strong>：報告書の標準化＝サービス品質そのもの（Siemens<span class="cite">[17]</span>）。差し戻し・再訪問・クレームの削減</li>
+<li><strong>人材</strong>：技能伝承と新人立ち上がりの加速（日本製鉄「暗黙知の発掘」<span class="cite">[4]</span>、Forrester「新人25%加速・離職率改善」<span class="cite">[21]</span>）。<strong>人手不足が構造課題である保守サービス業では、この3本目が最も重い</strong></li>
+</ol>
+</div>
+
+<h4>(3) 見落としがちなコスト</h4>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:180px">費目</th><th style="width:140px">年間概算</th><th>算出根拠</th></tr></thead>
+<tbody>
+<tr><td>ライセンス</td><td class="num">5,396万円</td><td>1,000名 × ¥4,497 × 12</td></tr>
+<tr style="background:#fdf5e8"><td><strong>教育・習熟（社員の時間）</strong></td><td class="num"><strong>2,400万円</strong></td><td>Forrester前提の簡略版：初年度は1人あたり研修＋自己習熟で計8時間 × 1,000名 × ¥3,000。<strong>TEIでは教育コストがライセンス費を上回る<span class="cite">[21]</span></strong></td></tr>
+<tr><td>推進担当の工数</td><td class="num">600〜900万円</td><td>専任0.5〜1.0名相当。TEIは25,000名規模で初期10FTE・以降5FTE<span class="cite">[21]</span></td></tr>
+<tr><td>会議室音響の整備</td><td class="num">100〜300万円</td><td>主要会議室10〜20室 × 数万〜十数万円<span class="cite">[2]</span></td></tr>
+<tr><td>コンテスト等の施策費</td><td class="num">0〜100万円</td><td>SBテクノロジーは賞金100万円<span class="cite">[10]</span>。千代田区は名誉賞のみで機能<span class="cite">[13]</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small"><strong>示唆：</strong>教育を「無料でできること」と見なすと、実際には数千万円規模の社員時間が消費される。逆にいえば、<strong>教育の効率（2クリックプロンプト、エージェント化、職種別に絞った配布）を上げることが、そのままコスト削減になる</strong>。提案3・4はこの費目への対策でもある。</p>
+
+<h3 id="s7-9">7.9 配布物・文面ひな形</h3>
+
+<h4>(1) 経営からの発信文（業務ルール制定時）</h4>
+<div class="pb"><button class="cp">コピー</button>【全社通達】業務におけるMicrosoft 365 Copilotの利用について
+
+当社は全社員にMicrosoft 365 Copilotを配付済みです。本日より、次の2点を業務の前提とします。
+
+1. Teams会議では、議論と意思決定に人が集中し、議事録・要点整理はCopilotに任せる
+2. 社外・役員へ提出する資料は、提出前にCopilotで一次レビューを通す
+
+これは「AIを使ってみましょう」という推奨ではなく、業務手順の変更です。
+目的は、作業に費やしている時間を、お客様への提案や現場での判断といった
+本来注力すべき業務に振り向けることにあります。
+
+なお、図面・案件コード・個人情報など、社内ルールで入力を禁じている情報の
+取り扱いは従来どおりです。判断に迷う場合は入力しないでください。
+
+<var>〔担当役員名〕</var></div>
+
+<h4>(2) 週次Tipsのフォーマット（Teams投稿）</h4>
+<div class="pb"><button class="cp">コピー</button>【今週のCopilot】<var>〔業務名。例：点検報告書の下書き〕</var>
+
+■ こんなときに
+<var>〔現場で起きている具体的な場面を1行で〕</var>
+
+■ やり方（2クリック）
+下のリンクを開いて、送信ボタンを押すだけです。
+<var>〔プロンプトリンク〕</var>
+
+■ 出てきた結果は
+たたき台です。数値・型式・お客様名は必ずご自身で確認してください。
+
+■ うまくいかないときは
+毎週<var>〔曜日・時刻〕</var>の相談会（出入り自由）へどうぞ。</div>
+<p class="small">プロンプトリンクは、Copilotで実行したプロンプトの「プロンプトリンクのコピー」から取得する<span class="cite">[32]</span>。<strong>リンクを開いた本人の権限内のデータに基づいて回答が生成される</strong>ため、1本作れば全員分の個別化された結果になる。</p>
+
+<h4>(3) 現場向け A4片面1枚（構成案）</h4>
+<div class="card">
+<table class="compact">
+<thead><tr><th style="width:120px">欄</th><th>記載内容</th></tr></thead>
+<tbody>
+<tr><td>見出し</td><td>「現場のCopilot　まずこの5つだけ」</td></tr>
+<tr><td>本体（5件）</td><td>UC-01 作業メモ→報告書の下書き／UC-04 当直の引き継ぎ要約／UC-05 出られなかった会議の要約／UC-08 聞きづらいことを聞く／UC-11 ヒヤリハットの整理。<strong>各件に「打ち込む言葉」の例を1文だけ載せる</strong></td></tr>
+<tr><td>禁止事項</td><td>既存の「1枚ルール」から3行のみ転記（図面・案件コード・個人情報）。<strong>新しい禁止事項を増やさない</strong></td></tr>
+<tr><td>締めの1行</td><td>「出てきた文章は下書きです。最終確認はあなたの仕事です。」</td></tr>
+<tr><td>裏面</td><td>使わない（片面厳守。持ち歩ける量にする）</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>(4) 効果測定アンケート（3項目限定・九電方式<span class="cite">[3]</span>）</h4>
+<div class="pb"><button class="cp">コピー</button>Q1. 直近1か月で、Copilotを何回程度使いましたか（週あたり）
+Q2. 次の3つの業務について、Copilot導入前と比べた時間の変化を教えてください
+    ① 打ち合わせ（準備・議事録・共有）　□増えた □変わらない □1〜2割減 □3割以上減
+    ② メール・チャット対応　　　　　　　□増えた □変わらない □1〜2割減 □3割以上減
+    ③ 報告書・資料の作成　　　　　　　　□増えた □変わらない □1〜2割減 □3割以上減
+Q3. 今後も使い続けたいと思いますか　□思う □どちらでもない □思わない
+Q4.（自由記述）役に立った使い方／うまくいかなかった使い方を教えてください
+Q5.（自由記述）浮いた時間を何に使いましたか</div>
+<p class="small">Q5は SBテクノロジーの「時間削減ではなく時間の使い方の変化」<span class="cite">[10]</span>を測るための設問。<strong>Q4の自由記述が、次の事例集と週次Tipsの材料になる</strong>。</p>
+
+<!-- ============ 8 ============ -->
+<h2 id="s8">8. 想定問答</h2>
+
+<h3>8.1 経営層から</h3>
+<div class="card">
+<p><strong>Q1. 年間5,400万円を払う価値があるのか。</strong></p>
+<p>A. 全社員が月1.5時間節約すれば費用は回収されます（時間単価3,000円換算）。削減時間の半分しか価値に計上しない厳しい見方をしても、活用率70%なら利用者1人あたり月4.3時間で分岐点です。公表事例の実測は月2〜12時間で、最も保守的な自治体の例でも2時間<span class="cite">[13]</span>、金融機関で約6時間<span class="cite">[7]</span>です。したがって「効果が出るか」ではなく<strong>「活用率が上がるか」だけが論点</strong>で、活用率は施策で動かせます。</p>
+</div>
+<div class="card">
+<p><strong>Q2. 他社はどれくらい使っているのか。うちは遅れているのか。</strong></p>
+<p>A. 公式事例に載る企業は月間アクティブ率80〜96%です<span class="cite">[1][2][6][9][10]</span>。ただしこれは施策をやり切った企業の値で、有償ライセンス全体では週次利用20〜30%程度という推計もあります<span class="cite">[38]</span> <span class="b b-2">二次情報</span>。<strong>「配ったのに使われない」は例外ではなく標準状態</strong>で、差がつくのは導入時期ではなく施策の有無です。</p>
+</div>
+<div class="card">
+<p><strong>Q3. 現場の技術者が使うとは思えない。</strong></p>
+<p>A. ご懸念は妥当で、内勤と同じ効果は見込めません。本書のROI試算も現場は月1〜2時間、内勤は月4〜8時間と分けています。ただし現場でも実例があります。九州電力は<strong>宿直体制表の素案作成とヒヤリハットの水平展開</strong>を現場部門で実施<span class="cite">[3]</span>、デンソーは<strong>製造班長が夜勤時に昼間会議の要約を確認</strong><span class="cite">[5]</span>、Siemensは<strong>フィールド技術者1万人超の作業報告書をAI生成して品質を標準化</strong>しています<span class="cite">[17]</span>。Microsoftも現場向けに<strong>シフト引き継ぎの下書き機能</strong>を公式提供しています<span class="cite">[29]</span>。現場向けは用途を3つに絞り、入口をTeamsモバイルに限定する設計にしています。</p>
+</div>
+<div class="card">
+<p><strong>Q4. 効果はどう証明するのか。</strong></p>
+<p>A. 3層で測ります。①管理センターとCopilotダッシュボードで利用実態を客観データとして取得<span class="cite">[28]</span> ②四半期アンケートで3項目に限定した削減率を測定（九電方式<span class="cite">[3]</span>）③点検報告書の作成時間を代表10名で実測。デンソーは効果測定を<strong>3か月に1回の本部長会議に報告</strong>する運用にしています<span class="cite">[5]</span>。同じリズムを提案します。</p>
+</div>
+<div class="card">
+<p><strong>Q5. 情報漏えいのリスクは。</strong></p>
+<p>A. Copilotは利用者のアクセス権を超えた情報を参照しません。実際、日本製鉄は「既存の権限設定でそのまま社内データにアクセスでき、新たな権限設計は不要だった」と述べています<span class="cite">[4]</span>。ただし<strong>これは裏を返せば「アクセス権の設定が甘ければそのまま露出する」</strong>ことを意味します。デンソーは機密度ラベル（極秘・マル秘・関係者外秘）を整備し<span class="cite">[5]</span>、三井物産はアクセス権設定の見直し・データ棚卸し・DPIAを実施しています<span class="cite">[6]</span>。貴社では既存の利用ガイドライン・1枚ルールを配布物に同梱し、Frontlineエージェント等では<strong>参照先SharePointサイトを明示指定して範囲を絞る</strong>方針とします<span class="cite">[29]</span>。</p>
+</div>
+
+<h3>8.2 現場から</h3>
+<div class="card">
+<p><strong>Q6. 精度がその程度なら自分で書いたほうが早い。</strong></p>
+<p>A. 三井物産でもまったく同じ声が出ています——「自身の仕事に誇りを持っている従業員が、この精度なら自分でやりたいと考えていた」<span class="cite">[6]</span>。<strong>ゼロから完成品を作らせる使い方は現時点では勧めません。</strong>推奨するのは「たたき台をもらう」「過去の資料を探す代わりに聞く」の2つです。九州電力も「ゼロから構想を練るよりも初期案のたたき台があることで検討のスピードが上がる」と表現しています<span class="cite">[3]</span>。実務者の率直な評価でも、Teams会議の要約は「必須レベル」だがWord・PowerPointの自動生成は「おしい」という温度差が報告されています<span class="cite">[34]</span> <span class="b b-3">体験談</span>。</p>
+</div>
+<div class="card">
+<p><strong>Q7. 何に使えばいいのか分からない。</strong></p>
+<p>A. これは最も多く報告されている声です。九州電力ではワークショップ後のアンケートで<strong>「操作方法は理解できたが日常業務での活用イメージがわかない」という声が数多く</strong>寄せられました<span class="cite">[3]</span>。対策は職種別の「1日の使い方」事例集で、九電は中堅編・管理職編・ベテラン編とシリーズ化しています。本書でも職種ごとに<strong>5件だけ</strong>に絞った1枚を配る設計にしています。</p>
+</div>
+<div class="card">
+<p><strong>Q8. 長いプロンプトを覚えるのは無理だ。</strong></p>
+<p>A. 覚えていただく必要はありません。SCSKも「全社展開を見据えると高度なプロンプト作成スキルの習得は現実的ではない」と判断しています<span class="cite">[12]</span>。本書の提案では、良いプロンプトは<strong>リンク</strong>と<strong>エージェント</strong>に埋め込んで配ります。利用者の操作は「リンクを開いて送信を押す」の2手だけです<span class="cite">[32]</span>。</p>
+</div>
+<div class="card">
+<p><strong>Q9. 議事録の精度が悪い。</strong></p>
+<p>A. その多くは文章生成ではなく<strong>音声の拾い方</strong>の問題です。OBCは会議室スピーカーを整備し、Microsoft認定スピーカーを導入し、音声プロファイルを登録して話者識別精度を向上させています<span class="cite">[2]</span>。まず会議室の音響環境を点検します（提案5）。</p>
+</div>
+
+<h3>8.3 情報システム部門から</h3>
+<div class="card">
+<p><strong>Q10. 現場が勝手にエージェントを作り始めたらどうするのか。</strong></p>
+<p>A. 事例では<strong>むしろそれを狙って設計しています</strong>。東京建物は<strong>あえて高機能なCopilot Studioを使わせず、シンプルなエージェントビルダーに限定</strong>して現場の抵抗感を下げ、1年弱で約500体を事業部門社員が作成しました<span class="cite">[9]</span>。統制はEntra IDによるライセンス紐付けのアクセス権限管理で担保しています。貴社の既存方針「作成は自由・組織全体への公開は承認制」はこれと整合しており、加えてPower Platform管理センターのインベントリで全量の棚卸しが可能です。</p>
+</div>
+<div class="card">
+<p><strong>Q11. 技術的な前提で見落としがちなものは。</strong></p>
+<p>A. 日本製鉄の事例が具体的です。自製VBAアプリの検証都合で<strong>半期チャネル</strong>を採用していたところ、Copilotは月次チャネルが必要という制約に直面しました。パイロット300名時はPCを2台貸与して凌ぎましたが、4,400名ではコスト・管理・セキュリティ上不可能と判断し、ユーザーにリスクを説明のうえ月次チャネルへ移行、半期チャネルへ戻す手順も整備しています。<strong>移行後のトラブル報告はゼロ</strong>でした<span class="cite">[4]</span>。Phase 0でこの種の前提を点検します。</p>
+</div>
+<div class="card">
+<p><strong>Q12. Boxへの集約が終わっていないが、待つべきか。</strong></p>
+<p>A. 待つ必要はありませんが、<strong>できることの範囲が変わる</strong>ことを認識して計画を立てるべきです。朝日新聞社は「統一された保管ルールがなく検索性・再利用性に課題」を抱えたまま全社展開に踏み切っています<span class="cite">[8]</span>。一方、日本製鉄はSharePoint Onlineに集約済みだったため「新たな保管場所も権限設計も不要ですぐ使える環境が整っていた」と述べています<span class="cite">[4]</span>。本書では、短期の提案（UC-01〜UC-20の「即開始」区分）を<strong>Teams・Outlook・手元ファイルの3系統だけで完結するもの</strong>に限定し、社内ファイル参照が前提のものは中期に配置しています。</p>
+</div>
+
+<!-- ============ 9 ============ -->
+<h2 id="s9">9. 本書の限界・未確認事項</h2>
+
+<h3>9.1 出典そのものの限界</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:200px">論点</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><strong>公式事例は成功例の集合である</strong></td><td>Microsoft Customer Stories に掲載されるのは、成果が出て公開に同意した企業のみ。<strong>失敗事例は構造的に載らない</strong>。本書ではこれを補うため、業界推計（週次20〜30%<span class="cite">[38]</span>）と実務者の体験談を対照として並置している</td></tr>
+<tr><td><strong>数値の算出根拠が非公開</strong></td><td>「月12時間削減」「5,004時間削減」などは各社の自己申告であり、母集団・期間・算定式は公開されていない。多くはアンケートの自己申告値に人数を乗じたもので、<strong>実測ではない</strong></td></tr>
+<tr><td><strong>Forrester TEIはMicrosoft委託</strong></td><td>複合組織は実在企業ではなくモデル。ただし前提条件が全面開示されており、下方リスク調整（10〜15%）も明示されているため、<strong>ひな形としての転用価値は高い</strong>と判断した</td></tr>
+<tr><td><strong>体験談は個人の環境に依存</strong></td><td>ライセンス種別・テナント設定・扱う業務によって評価は大きく変わる。数値ではなく<strong>手順と失敗の型</strong>を採る用途に限定した</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>9.2 確認できなかった事項</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:52px">#</th><th style="width:230px">未確認事項</th><th>状況と確認方法</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>空調メンテナンス業そのものの公開事例</strong></td><td>Microsoft公式事例に、空調機器の保守サービス業を主体とする日本企業の事例は確認できなかった。最も近いのは Siemens Smart Infrastructure（ビル設備・フィールド技術者1万人超<span class="cite">[17]</span>）、Vixxo（設備管理サービス<span class="cite">[19]</span>）、九州電力グループ（設備・保守部門を持つ<span class="cite">[3]</span>）、東京建物（ビル技術部門<span class="cite">[9]</span>）の4件。<strong>本書はこの4件を軸に類推している</strong></td></tr>
+<tr><td>2</td><td>Frontlineエージェントの貴社テナントでの提供状況</td><td>公式に「ロールアウト中」と記載<span class="cite">[29]</span>。<strong>Teams管理センターでの実機確認が必要。</strong>またSharePoint／Teamsが前提のため、Box上のファイルは対象外とみられる（要検証）</td></tr>
+<tr><td>3</td><td>Copilotダッシュボードの利用要件</td><td>Viva Insights上で提供される<span class="cite">[28][31]</span>。貴社のライセンス構成で全機能が利用可能かは要確認。管理センターの使用状況レポートは追加要件なしで利用可能</td></tr>
+<tr><td>4</td><td>Copilot Success Kit 各施策の詳細</td><td>Prompt-a-thon／The Great Copilot Journey の推奨期間・進め方は概要ページに記載がなく、<strong>資材本体のダウンロードが必要</strong><span class="cite">[26]</span></td></tr>
+<tr><td>5</td><td>Work Trend Index の分析対象チャット数</td><td>公式ブログは「100,000件超のチャット」<span class="cite">[24]</span>、レポート抽出時に「100万以上」と読める記述も見られたため、<strong>本書では公式ブログの表記を採用</strong>した</td></tr>
+<tr><td>6</td><td>内田洋行レポートのライセンス数とアクティブ数</td><td>参照元の記述に不整合が見られたため、<strong>数値は採用せず、定性的な学び（複数人執筆時の出力不統一、「理解→実践→習慣化」の3段階設計）のみを引用</strong>した<span class="cite">[35]</span></td></tr>
+<tr><td>7</td><td>Siemens事例の定量効果</td><td>「品質の標準化」は明記されているが、<strong>削減時間・削減率などの定量値は公開されていない</strong><span class="cite">[17]</span></td></tr>
+<tr><td>8</td><td>貴社の現在のMAU</td><td><strong>未測定。</strong>本書のROI試算の全シナリオはこの値に依存するため、Phase 0での測定が最優先事項</td></tr>
+<tr><td>9</td><td>貴社の現場／内勤の人員構成比</td><td>本書は現場600名・内勤400名と仮置きしている。<strong>実構成に差し替えて再計算が必要</strong></td></tr>
+<tr><td>10</td><td>時間単価の妥当性</td><td>3,000円/時で試算。現場技術者の稼働は請求可能時間に近く機会費用がより高い可能性がある一方、削減される作業は間接業務であるため、<strong>層別に単価を分ける再試算の余地がある</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<div class="t">次にやるべき1つのこと</div>
+本書の提案はすべて<strong>「現在のMAUがいくつか」</strong>を起点にしている。Microsoft 365 管理センターの Copilot 使用状況レポートで<strong>全社・部門別・アプリ別の実測値を取得する</strong>ことが、他のどの施策よりも先に来る。この1枚があれば、経営への説明も施策の優先順位も自動的に決まる。
+</div>
+
+<!-- ============ 10 ============ -->
+<h2 id="s10">10. 出典一覧</h2>
+<p class="small">すべて2026年7月23日時点でアクセス確認済み。<strong>[1]〜[19][36][37]</strong>＝Microsoft公式事例、<strong>[20]〜[31][39][40]</strong>＝Microsoft公式ドキュメント・調査、<strong>[32]〜[35][38]</strong>＝二次情報・体験談。</p>
+
+<h4>Microsoft 公式 顧客事例</h4>
+<ol style="font-size:13px;line-height:1.9">
+<li>NTTドコモ｜<a href="https://www.microsoft.com/ja-jp/customers/story/26409-ntt-docomo-microsoft-365-e5" target="_blank" rel="noopener">AIを導入で終わらせない。全社員が迷わない『AIファースト』を設計したNTTドコモのCopilot全社展開</a></li>
+<li>OBC｜<a href="https://www.microsoft.com/ja-jp/customers/story/26323-obc-microsoft-365-copilot" target="_blank" rel="noopener">Microsoft 365 Copilotの全社展開とCopilot Studioによる内製開発</a></li>
+<li>九州電力グループ｜<a href="https://www.microsoft.com/ja-jp/customers/story/25284-kyushu-electric-power-group-microsoft-365-copilot" target="_blank" rel="noopener">Microsoft 365 Copilotを従業員約1万人に全社導入</a></li>
+<li>日本製鉄｜<a href="https://www.microsoft.com/ja-jp/customers/story/23624-nippon-steel-corporation-microsoft-365-copilot" target="_blank" rel="noopener">DXを加速。Microsoft 365 Copilotを戦略的導入し、段階的拡大で生産性と効率化の成果を最大化</a></li>
+<li>デンソー｜<a href="https://www.microsoft.com/ja-jp/customers/story/19426-denso-corporation-microsoft-365-copilot" target="_blank" rel="noopener">Microsoft 365 Copilot導入で社員の余力創出と品質向上を実現</a></li>
+<li>三井物産｜<a href="https://www.microsoft.com/ja-jp/customers/story/26115-mitsui-and-co-microsoft-365-copilot" target="_blank" rel="noopener">Microsoft 365 Copilotを導入し生成AI活用の基礎力を養う。月間稼働率96%以上を維持</a></li>
+<li>JCB｜<a href="https://www.microsoft.com/ja-jp/customers/story/23634-jcb-co-ltd-microsoft-365-copilot" target="_blank" rel="noopener">業務変革に取り組むJCB。Microsoft 365 Copilotの利用率を高め、業務効率化、生産性を大幅に向上</a></li>
+<li>朝日新聞社｜<a href="https://www.microsoft.com/ja-jp/customers/story/25624-asahi-shimbun-microsoft-365-copilot" target="_blank" rel="noopener">Microsoft 365 Copilotを全社規模で導入し「AI Ready」の機運を醸成</a></li>
+<li>東京建物｜<a href="https://www.microsoft.com/ja-jp/customers/story/26555-tokyo-tatemono-microsoft-365" target="_blank" rel="noopener">市民開発で約500体のAIエージェントを展開――"教えすぎない"、"作り込みすぎない"AI活用</a></li>
+<li>SBテクノロジー｜<a href="https://www.microsoft.com/ja-jp/customers/story/24231-sb-technology-corp-github-copilot" target="_blank" rel="noopener">Microsoft 365 Copilotを全社導入し「人材を軸とする成長ループ」を実現</a></li>
+<li>住友商事｜<a href="https://www.microsoft.com/ja-jp/customers/story/1799870297941010991-sumitomo-corporation-azure-ai-studio-professional-services-ja-japan" target="_blank" rel="noopener">日本企業初のCopilot for Microsoft 365をグローバル全社導入</a></li>
+<li>SCSK｜<a href="https://www.microsoft.com/ja-jp/customers/story/24985-scsk-corporation-agents" target="_blank" rel="noopener">Copilotエージェントによる自社業務課題解決と外販サービス化を推進</a></li>
+<li>千代田区｜<a href="https://www.microsoft.com/ja-jp/customers/story/24695-chiyoda-city-microsoft-365-copilot" target="_blank" rel="noopener">職員の「考える時間」を生み出すためにMicrosoft 365 Copilotを採用</a></li>
+<li>学情｜<a href="https://www.microsoft.com/ja-jp/biz/smb/cases-gakujo" target="_blank" rel="noopener">Microsoft 365 Copilotの早期の導入と圧倒的な活用率で切り拓く生成AIプロジェクト</a></li>
+<li>ソフトクリエイト｜<a href="https://www.microsoft.com/ja-jp/area/biz/smb/cases-softcreate" target="_blank" rel="noopener">Microsoft 365 Copilot活用による営業DXで、1人あたり90分/日の時間削減を実現</a></li>
+<li>ユーザーサイド｜<a href="https://www.microsoft.com/ja-jp/area/biz/smb/cases-userside" target="_blank" rel="noopener">Microsoft 365 Copilotのなかった頃には戻れない</a></li>
+<li>Siemens Smart Infrastructure｜<a href="https://www.microsoft.com/en/customers/story/19736-siemens-ag-germany-dynamics-365-field-service" target="_blank" rel="noopener">Siemens elevates field service operations with Microsoft Dynamics 365</a></li>
+<li>Intralox｜<a href="https://www.microsoft.com/en/customers/story/23850-intralox-microsoft-365-copilot-for-sales" target="_blank" rel="noopener">Intralox enhances customer service efficiency with Microsoft 365 Copilot</a></li>
+<li>Vixxo｜<a href="https://www.microsoft.com/en/customers/story/19737-vixxo-corporation-dynamics-365-field-service" target="_blank" rel="noopener">Vixxo finds the modern fix with Dynamics 365</a></li>
+</ol>
+
+<h4>Microsoft 公式ドキュメント・調査</h4>
+<ol start="20" style="font-size:13px;line-height:1.9">
+<li><a href="https://www.microsoft.com/en-us/microsoft-cloud/blog/2025/07/24/ai-powered-success-with-1000-stories-of-customer-transformation-and-innovation/" target="_blank" rel="noopener">AI-powered success—with more than 1,000 stories of customer transformation and innovation（Microsoft Cloud Blog）</a></li>
+<li><a href="https://tei.forrester.com/go/microsoft/M365Copilot/?lang=en-us" target="_blank" rel="noopener">The Total Economic Impact™ Of Microsoft 365 Copilot（Forrester Consulting、Microsoft委託、2025年3月）</a></li>
+<li><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2024/10/17/microsoft-365-copilot-drove-up-to-353-roi-for-small-and-medium-businesses-new-study/" target="_blank" rel="noopener">Microsoft 365 Copilot drives up to 353% ROI for small and medium businesses</a></li>
+<li><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" rel="noopener">2026 Work Trend Index report: Agents, human agency, and opportunity</a></li>
+<li><a href="https://www.microsoft.com/en-us/microsoft-365/blog/2026/05/05/microsoft-365-copilot-human-agency-and-the-opportunity-for-every-organization/" target="_blank" rel="noopener">Microsoft 365 Copilot, human agency, and the opportunity for every organization（2026年5月5日）</a></li>
+<li><a href="https://adoption.microsoft.com/en-us/copilot/essential-guide/" target="_blank" rel="noopener">The essential guide to Microsoft 365 Copilot adoption（Microsoft Adoption）</a></li>
+<li><a href="https://adoption.microsoft.com/en-us/copilot/success-kit/" target="_blank" rel="noopener">Copilot Success Kit（Microsoft Adoption）</a></li>
+<li><a href="https://adoption.microsoft.com/en-us/scenario-library/manufacturing/" target="_blank" rel="noopener">Using Copilot in Manufacturing — Microsoft Scenario Library</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-control-system/measurement-reporting" target="_blank" rel="noopener">Copilot Control System Measurement and Reporting（Microsoft Learn）</a></li>
+<li><a href="https://learn.microsoft.com/ja-jp/microsoft-365/frontline/setupfrontlineagent?view=o365-worldwide" target="_blank" rel="noopener">Frontline エージェントを設定する（Microsoft Learn、2026年5月更新）</a></li>
+<li><a href="https://www.microsoft.com/ja-jp/microsoft-365-copilot/ai-get-ready" target="_blank" rel="noopener">Copilot の導入と運用開始（Microsoft 365）</a></li>
+<li><a href="https://learn.microsoft.com/en-us/viva/insights/copilot-analytics-introduction" target="_blank" rel="noopener">Copilot Analytics introduction（Microsoft Learn）</a></li>
+</ol>
+
+<h4>実務者の記録・二次情報</h4>
+<ol start="32" style="font-size:13px;line-height:1.9">
+<li><span class="b b-3">体験談</span> <a href="https://qiita.com/y4nag1d/items/08a43ed1607214b2afc8" target="_blank" rel="noopener">【Microsoft 365 Copilot】「2クリックプロンプト」で始めるCopilot活用推進（Qiita）</a></li>
+<li><span class="b b-3">体験談</span> <a href="https://qiita.com/nakao-k3/items/6ee913e57cae4387342f" target="_blank" rel="noopener">Microsoft 365 Copilotで社内ナレッジベースのエージェントを1時間で作った話（Qiita）</a></li>
+<li><span class="b b-3">体験談</span> <a href="https://note.com/taneken_ai_note/n/n850aa772714e" target="_blank" rel="noopener">【体験談】Microsoft 365 Copilotを半年使ってわかった本音レビュー（note）</a></li>
+<li><span class="b b-3">体験談</span> <a href="https://www.uchida.co.jp/system/report/20250002.html" target="_blank" rel="noopener">生成AIの導入で変わる仕事の進め方 〜Microsoft 365 Copilot 活用の社内事例と学び〜（内田洋行 ITレポート）</a></li>
+<li><a href="https://www.microsoft.com/ja-jp/customers/story/26188-taisei-corporation-azure" target="_blank" rel="noopener">大成建設｜「AI Landing Zone」によってAzure上にAI-Readyなデータ基盤を構築（Microsoft Customer Stories）</a></li>
+<li><a href="https://www.microsoft.com/en-us/industry/microsoft-in-business/era-of-ai/2026/02/19/frontline-ai-in-action-how-ai-powered-tools-are-reshaping-work-where-it-matters-most/" target="_blank" rel="noopener">Frontline AI in action: How AI-powered tools are reshaping work where it matters most（Microsoft in Business、2026年2月19日）</a></li>
+<li><span class="b b-2">二次情報</span> <a href="https://www.businessofapps.com/data/microsoft-copilot-statistics/" target="_blank" rel="noopener">Microsoft Copilot Revenue and Usage Statistics（Business of Apps、2026）</a>／有償シートの週次利用率の推計値の出所</li>
+<li><a href="https://info.microsoft.com/rs/157-GQE-382/images/Copilot%20for%20Microsoft%20365%20%E8%81%B7%E7%A8%AE%E5%88%A5%E6%B4%BB%E7%94%A8%E3%82%B1%E3%83%BC%E3%82%B9%20%E3%82%B7%E3%83%8A%E3%83%AA%E3%82%AA%E3%82%AC%E3%82%A4%E3%83%89.pdf?version=0" target="_blank" rel="noopener">Microsoft Copilot for Microsoft 365 職種別 活用ケース シナリオガイド（PDF・日本マイクロソフト）</a> <span class="b b-5">本文抽出不可のため内容は本書に未反映</span></li>
+<li><a href="https://info.microsoft.com/rs/157-GQE-382/images/JA-CNTNT-SlideDeck-SRGCM15487.pdf?version=0" target="_blank" rel="noopener">Microsoft 365 Copilot 活用ベストプラクティス集 Microsoft社員も実践!（PDF・日本マイクロソフト）</a> <span class="b b-5">同上</span></li>
+</ol>
+
+<div class="hr"></div>
+<p class="small" style="text-align:center;color:var(--sub)">
+Microsoft 365 Copilot 導入事例調査と具体化提案書｜調査日 2026年7月23日<br>
+第2〜6章は出典に基づく事実の整理、第7章以降は貴社前提に基づく当方の提案・試算です。
+</p>
+
+</main>
+</div>
+
+<script>
+// scrollspy
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var targets = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); })
+                     .filter(Boolean);
+  function onScroll(){
+    var y = window.scrollY + 140, cur = null;
+    for (var i=0;i<targets.length;i++){ if (targets[i].offsetTop <= y) cur = targets[i]; }
+    links.forEach(function(a){
+      a.classList.toggle('active', cur && a.getAttribute('href') === '#'+cur.id);
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('load', onScroll);
+  onScroll();
+})();
+// copy buttons
+document.querySelectorAll('.pb .cp').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var box = btn.parentNode.cloneNode(true);
+    var b = box.querySelector('.cp'); if(b) b.remove();
+    navigator.clipboard.writeText(box.innerText.trim()).then(function(){
+      var t = btn.textContent; btn.textContent = 'コピー済';
+      setTimeout(function(){ btn.textContent = t; }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>
